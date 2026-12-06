@@ -354,6 +354,7 @@ body.touch #emeralds{bottom:calc(91px + env(safe-area-inset-bottom,0px))}
 @media (max-width:900px){body.touch #emeralds{bottom:calc(79px + env(safe-area-inset-bottom,0px))}}
 @media (max-width:640px){#emeralds{bottom:calc(145px + env(safe-area-inset-bottom,0px))}}
 #hud .more{color:var(--lichen)}
+.holebtn{width:100%;margin-bottom:4px;background:#2a1408!important;color:#ffd9a0!important;box-shadow:inset 0 0 0 2px #ff8a30,inset 0 -4px 0 rgba(0,0,0,.35)!important}
 </style>
 <style>html,body{margin:0;height:100%;overscroll-behavior:none}body{position:fixed;inset:0;-webkit-text-size-adjust:100%}</style>
 </head>
@@ -4641,6 +4642,7 @@ function renderTalk(line){
     const q=makeQuest(e);prog.q.push(q);save();sfx('crystal');
     renderTalk(`Please: ${questText(q)}. I will give you ${q.rew} emeralds!`);
   },'go');
+  if(e.job==='professor')btn('Take me into the black hole!',flyIntoHole,'go');
   btn('Play chess',()=>{closeTalk();openChess(e);});
   for(const [name,cost,fn] of (TRADES[e.job]||[])){
     const b=btn(`${name} · <span class="emc"><i></i>${cost}</span>`,()=>{
@@ -5221,17 +5223,19 @@ function updateRealmFX(dt,now){
     const t=now*.001;holeFX.disk.material.uniforms.time.value=t;holeFX.halo.material.uniforms.time.value=t+1.7;
     holeFX.halo.lookAt(camera.position);holeFX.ring.lookAt(camera.position);holeFX.halo.rotation.z+=0;
     if(playing&&!enteringHole){
+      if(holeAuto){player.fly=true;player.vel.set(0,0,0);tv3.copy(holeFX.C).sub(player.pos);const dd=tv3.length();player.yaw=Math.atan2(-tv3.x,-tv3.z);player.pitch=-.05;tv3.normalize().multiplyScalar(Math.min(dd,18*dt));player.pos.add(tv3);}
       const d=player.pos.distanceTo(holeFX.C);
       if(d<48){const pull=34*Math.pow(1-d/48,2);tv3.copy(holeFX.C).sub(player.pos).normalize().multiplyScalar(pull*dt);player.pos.add(tv3);}
       if(d<30&&!warnedHole){warnedHole=true;toast('Whoa! The black hole is pulling you in!',2600);}
-      if(d<9.6){enteringHole=true;setTimeout(()=>{goRealm('beyond',true);enteringHole=false;},50);}
+      if(d<9.6){enteringHole=true;holeAuto=false;setTimeout(()=>{goRealm('beyond',true);enteringHole=false;},50);}
     }
   }
   if(portalFX&&portalFX.visible){portalFX.material.uniforms.time.value=now*.001;portalFX.lookAt(camera.position.x,portalFX.position.y,camera.position.z);
     if(playing&&realmFX.portal){const P=realmFX.portal;if(Math.abs(player.pos.x-P.x)<1.6&&Math.abs(player.pos.z-P.z)<.9&&player.pos.y>=P.y-.5&&player.pos.y<P.y+4)goRealm('home');}}
   updateBall(dt);
 }
-let warnedHole=false;
+let warnedHole=false,holeAuto=false;
+function flyIntoHole(){if(realm!=='hole'){goRealm('hole');setTimeout(()=>{holeAuto=true;},Math.max(1200,warpMin*1000+400));}else holeAuto=true;if(travelOpen)closeTravel();if(talkOpen)closeTalk();toast('Here we go! Flying into the black hole…',2600);}
 /* going somewhere */
 const realmData=()=>({e:encodeEdits(edits),c:cars.map(c=>[+c.pos.x.toFixed(2),+c.pos.y.toFixed(2),+c.pos.z.toFixed(2),+c.yaw.toFixed(2),c.spec]),g:pets.map(e=>[e.pet,+e.pos.x.toFixed(2),+e.pos.y.toFixed(2),+e.pos.z.toFixed(2),e.name,e.follow?1:0])});
 const warpEl=document.getElementById('warp'),warpCanvas=document.getElementById('warpCanvas');
@@ -5303,6 +5307,7 @@ let travelOpen=false;
 const travelPanel=document.getElementById('travelPanel');
 function renderTravel(){
   const box=document.getElementById('travelList');box.innerHTML='';
+  const fb=document.createElement('button');fb.className='btn go holebtn';fb.textContent=realm==='hole'?'Fly into the black hole now!':'Go to the black hole and fly in';fb.addEventListener('click',flyIntoHole);box.appendChild(fb);
   const groups=[['On Earth',['home','city','beach']],['Into space',['moon','mars','glacia','crystara']],['Far, far away',['hole','beyond']]];
   for(const [title,ids] of groups){
     const h=document.createElement('h3');h.textContent=title;box.appendChild(h);
