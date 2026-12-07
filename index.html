@@ -2482,9 +2482,9 @@ function makeBolt(){
 // a blocky person: kids, villagers
 function makePerson(o){
   const g=new THREE.Group(),s=o.scale||1;
-  const skin=mat(o.skin),hair=mat(o.hair),shirt=mat(o.shirt),pants=mat(o.pants),shoes=mat(o.shoes),eye=mat(0x1b1b22),white=mat(0xf6f3ea);
+  const skin=mat(o.skin),hair=mat(o.hair),shirt=mat(o.shirt),pants=mat(o.pants),shoes=mat(o.shoes),eye=mat(o.eyeColor||0x1b1b22),white=mat(0xf6f3ea);
   const legs=[limb(g,pants,.2*s,.62*s,.22*s,.11*s,.66*s,0),limb(g,pants,.2*s,.62*s,.22*s,-.11*s,.66*s,0)];
-  for(const l of legs)part(l,shoes,.22*s,.1*s,.27*s,0,-.58*s,-.02*s);
+  for(const l of legs){part(l,shoes,.22*s,.1*s,.27*s,0,-.58*s,-.02*s);if(o.sneaker){const sk=mat(o.sneaker);part(l,sk,.225*s,.03*s,.275*s,0,-.62*s,-.02*s);part(l,sk,.226*s,.035*s,.12*s,0,-.56*s,.02*s);}}
   part(g,shirt,.46*s,.62*s,.26*s,0,.97*s,0);
   if(o.belt)part(g,mat(o.belt),.48*s,.07*s,.28*s,0,.72*s,0);
   if(o.stripe)part(g,mat(o.stripe),.47*s,.08*s,.27*s,0,1.08*s,0);
@@ -2525,7 +2525,7 @@ const PEOPLE={
   Sathvik:{skin:0xa8714a,hair:0x1c1714,shirt:0xd2453c,pants:0x34405e,shoes:0xf2f2f2,hood:true,stripe:0xf2f2f2,color:'#ff8a7a',scale:.88},
   Ram:{skin:0xa06a45,hair:0x16120f,shirt:0x7a52c8,pants:0xb09466,shoes:0x3a2a22,cap:0xf08a24,color:'#c3a6ff',scale:.92},
   Mike:{color:'#ffd84a',scale:.9},
-  JC:{color:'#ff9a4a',scale:.92},
+  JC:{color:'#6fb6ff',scale:.92},
 };
 function makeGolem(){
   const g=new THREE.Group();
@@ -2625,7 +2625,7 @@ function createBuddies(){
   for(const b of buddies)disposeEntity(b);buddies.length=0;
   const helmet=!!(REALM&&REALM.space&&realm!=='beyond');
   buddies.push(makeEntity(build(()=>makePerson(Object.assign(personOpts(lookOf('Mike'),'Mike'),{helmet}))),'Mike',PEOPLE.Mike.color,{kind:'kid',off:[-1.9,.3]}));
-  buddies.push(makeEntity(build(()=>makePerson(Object.assign(personOpts(lookOf('JC'),'JC'),{helmet}))),'JC',PEOPLE.JC.color,{kind:'kid',off:[1.9,.3]}));
+  buddies.push(makeEntity(build(()=>makePerson(Object.assign(personOpts(lookOf('JC'),'JC'),{helmet,eyeColor:0x5a3417,sneaker:0xf07a1a}))),'JC',PEOPLE.JC.color,{kind:'kid',off:[1.9,.3]}));
   if(meModel)disposeEntity(meModel);
   meModel=makeEntity(build(()=>makePerson(Object.assign(personOpts(lookOf(me),me),{helmet}))),null,null,{kind:'me'});
   placeBuddies();
@@ -3990,7 +3990,7 @@ const DEFAULT_LOOKS={
   Sathvik:{skin:0xa8714a,hair:0x1c1714,hairStyle:'short',top:0xd2453c,topStyle:'hoodie',pants:0x34405e,shoes:0xf2f2f2,hat:'none',hatColor:0xf08a24,glasses:'none'},
   Ram:{skin:0xa06a45,hair:0x16120f,hairStyle:'short',top:0x7a52c8,topStyle:'tshirt',pants:0xb09466,shoes:0x3a2a22,hat:'cap',hatColor:0xf08a24,glasses:'none'},
   Mike:{skin:0xe8b894,hair:0x8a5a2b,hairStyle:'spiky',top:0xf2c230,topStyle:'stripes',pants:0x1f2a44,shoes:0xd2453c,hat:'cap',hatColor:0xd2453c,glasses:'none'},
-  JC:{skin:0xa06a45,hair:0x16120f,hairStyle:'short',top:0xf07a1a,topStyle:'stripes',pants:0x1f2a44,shoes:0xf2f2f2,hat:'headphones',hatColor:0x2f6ed8,glasses:'none'},
+  JC:{skin:0xa06a45,hair:0x16120f,hairStyle:'short',top:0x2f6ed8,topStyle:'tshirt',pants:0x2a4a8a,shoes:0xf6f6f6,hat:'none',glasses:'none'},
 };
 const LOOK_OPTS={
   skin:[0xf6d7c0,0xe8b894,0xcf9a6e,0xa8714a,0x8a5a3a,0x5e3b26],
