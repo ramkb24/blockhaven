@@ -553,7 +553,7 @@ body.touch #emeralds{bottom:calc(91px + env(safe-area-inset-bottom,0px))}
 <div id="travelPanel" class="panel" hidden>
   <div class="slab wide" role="dialog" aria-label="Travel">
     <div class="panel-head">
-      <div><h2>Where shall we go?</h2><p>Pick a place. Mike comes too. Your builds in each place are saved.</p></div>
+      <div><h2>Where shall we go?</h2><p>Pick a place. Mike and JC come too. Your builds in each place are saved.</p></div>
       <button class="btn go" id="closeTravel">Back to game</button>
     </div>
     <div id="travelList"></div>
@@ -608,7 +608,7 @@ body.touch #emeralds{bottom:calc(91px + env(safe-area-inset-bottom,0px))}
   <div class="slab">
     <div class="eyebrow">A block-building adventure</div>
     <h1>Block<em>haven</em></h1>
-    <p class="lede">You are <b>Sathvik</b>, and your best friend <b>Mike</b> comes along. Explore the island and the big village of <b>Maple Hollow</b>: meet 16 villagers, take on their quests, dig up buried treasure and play them at chess. Then travel to <b>Skyline City</b>, <b>Sunny Shores</b>, the <b>Moon</b>, planets in other galaxies and a giant <b>black hole</b>… with another dimension inside. Build anything you like on the way.</p>
+    <p class="lede">You are <b>Sathvik</b>, and your best friends <b>Mike</b> and <b>JC</b> come along. Explore the island and the big village of <b>Maple Hollow</b>: meet 16 villagers, take on their quests, dig up buried treasure and play them at chess. Then travel to <b>Skyline City</b>, <b>Sunny Shores</b>, the <b>Moon</b>, planets in other galaxies and a giant <b>black hole</b>… with another dimension inside. Build anything you like on the way.</p>
     <div class="actions">
       <button class="btn go" id="play">Play</button>
       <button class="btn" id="menuSave" hidden>Save game</button>
@@ -2525,6 +2525,7 @@ const PEOPLE={
   Sathvik:{skin:0xa8714a,hair:0x1c1714,shirt:0xd2453c,pants:0x34405e,shoes:0xf2f2f2,hood:true,stripe:0xf2f2f2,color:'#ff8a7a',scale:.88},
   Ram:{skin:0xa06a45,hair:0x16120f,shirt:0x7a52c8,pants:0xb09466,shoes:0x3a2a22,cap:0xf08a24,color:'#c3a6ff',scale:.92},
   Mike:{color:'#ffd84a',scale:.9},
+  JC:{color:'#ff9a4a',scale:.92},
 };
 function makeGolem(){
   const g=new THREE.Group();
@@ -2624,6 +2625,7 @@ function createBuddies(){
   for(const b of buddies)disposeEntity(b);buddies.length=0;
   const helmet=!!(REALM&&REALM.space&&realm!=='beyond');
   buddies.push(makeEntity(build(()=>makePerson(Object.assign(personOpts(lookOf('Mike'),'Mike'),{helmet}))),'Mike',PEOPLE.Mike.color,{kind:'kid',off:[-1.9,.3]}));
+  buddies.push(makeEntity(build(()=>makePerson(Object.assign(personOpts(lookOf('JC'),'JC'),{helmet}))),'JC',PEOPLE.JC.color,{kind:'kid',off:[1.9,.3]}));
   if(meModel)disposeEntity(meModel);
   meModel=makeEntity(build(()=>makePerson(Object.assign(personOpts(lookOf(me),me),{helmet}))),null,null,{kind:'me'});
   placeBuddies();
@@ -3988,6 +3990,7 @@ const DEFAULT_LOOKS={
   Sathvik:{skin:0xa8714a,hair:0x1c1714,hairStyle:'short',top:0xd2453c,topStyle:'hoodie',pants:0x34405e,shoes:0xf2f2f2,hat:'none',hatColor:0xf08a24,glasses:'none'},
   Ram:{skin:0xa06a45,hair:0x16120f,hairStyle:'short',top:0x7a52c8,topStyle:'tshirt',pants:0xb09466,shoes:0x3a2a22,hat:'cap',hatColor:0xf08a24,glasses:'none'},
   Mike:{skin:0xe8b894,hair:0x8a5a2b,hairStyle:'spiky',top:0xf2c230,topStyle:'stripes',pants:0x1f2a44,shoes:0xd2453c,hat:'cap',hatColor:0xd2453c,glasses:'none'},
+  JC:{skin:0xa06a45,hair:0x16120f,hairStyle:'short',top:0xf07a1a,topStyle:'stripes',pants:0x1f2a44,shoes:0xf2f2f2,hat:'headphones',hatColor:0x2f6ed8,glasses:'none'},
 };
 const LOOK_OPTS={
   skin:[0xf6d7c0,0xe8b894,0xcf9a6e,0xa8714a,0x8a5a3a,0x5e3b26],
