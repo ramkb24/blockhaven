@@ -84,6 +84,8 @@ canvas#view.grab{cursor:grabbing}
 .slab{width:100%;max-width:580px;background:var(--slab);border:2px solid #000;box-shadow:inset 0 0 0 2px var(--slab-edge),0 18px 50px rgba(0,0,0,.5);
   padding:24px 24px 20px;display:flex;flex-direction:column;gap:16px;margin:auto}
 .slab.wide{max-width:780px}
+.panel,#savePanel,#menu{touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+@media (max-height:900px){.dest small.desc{display:none}.dest{grid-template-columns:40px 1fr;padding:8px}.dest .planet{width:40px;height:40px}.dests{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}#travelList h3{margin:2px 0 6px}}
 .eyebrow{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--moss)}
 h1{margin:0;font-family:var(--display);font-weight:700;font-size:clamp(34px,8vw,52px);line-height:.95;letter-spacing:.02em;color:var(--bone);text-wrap:balance;text-shadow:3px 3px 0 #000}
 h1 em{font-style:normal;color:var(--torch)}
@@ -491,6 +493,7 @@ body.touch #emeralds{bottom:calc(91px + env(safe-area-inset-bottom,0px))}
       <div class="helpcard"><div class="k"><kbd>⌘</kbd><kbd>S</kbd></div><div><b>Save your game</b><small>Press Save at the top right (or ⌘ S) to save. Give it a name the first time. The game also saves itself.</small></div></div>
       <div class="helpcard"><div class="k"><kbd>Click</kbd></div><div><b>Talk to people</b><small>Click a villager to get a quest, trade emeralds or play chess with them.</small></div></div>
       <div class="helpcard"><div class="k"><kbd>J</kbd></div><div><b>Quests and challenges</b><small>See your quests, your treasure map and the challenges you can win emeralds for.</small></div></div>
+      <div class="helpcard"><div class="k"><kbd>L</kbd></div><div><b>Rainbow armour</b><small>In Design, open Accessories and choose Rainbow armour. It blocks half of all hits.</small></div></div>
       <div class="helpcard"><div class="k"><kbd>R</kbd></div><div><b>Sword</b><small>Swing your sword at zombies and Gloomies. Bruno the blacksmith sells iron and diamond swords.</small></div></div>
       <div class="helpcard"><div class="k"><kbd>T</kbd></div><div><b>Travel</b><small>Skyline City, Sunny Shores, the Moon, other galaxies and a black hole you can fly into.</small></div></div>
       <div class="helpcard"><div class="k"><kbd>✕</kbd></div><div><b>Treasure hunts</b><small>Buy a treasure map from Pablo. Follow the ✕ on the map and the arrow at the top, then dig down.</small></div></div>
@@ -1552,7 +1555,7 @@ tex.magFilter=THREE.NearestFilter;tex.minFilter=THREE.NearestFilter;tex.generate
 // water shimmers: the water tile is redrawn a few times a second
 const waterTile={x:(9%COLS)*16,y:((9/COLS)|0)*16,t:0,ph:0};
 function animateWater(dt){
-  waterTile.t+=dt;if(waterTile.t<.16)return;waterTile.t=0;waterTile.ph+=1;
+  waterTile.t+=dt;if(waterTile.t<(isTouch?.35:.16))return;waterTile.t=0;waterTile.ph+=1;
   const g=atlasCanvas.getContext('2d'),p=waterTile.ph;
   for(let y=0;y<16;y++)for(let x=0;x<16;x++){
     const w=Math.sin((x+p*.7)*.8+Math.sin(y*.6+p*.35)*1.4)+Math.sin((y-p*.45)*.9+x*.3);
@@ -2530,6 +2533,8 @@ function printTex(k){
   else if(k==='planet'){g.fillStyle='#7a52c8';g.beginPath();g.arc(16,16,8,0,7);g.fill();px(3,15,26,3,'#f2c230');}
   const t=new THREE.CanvasTexture(c);t.magFilter=THREE.NearestFilter;t.minFilter=THREE.NearestFilter;_printTex[k]=t;return t;
 }
+const RAINBOW=[0,1,2,3,4,5,6].map(()=>new THREE.MeshBasicMaterial({color:0xff0000}));
+function updateRainbow(now){for(let i=0;i<RAINBOW.length;i++)RAINBOW[i].color.setHSL((now*.00025+i/7)%1,.85,.58);}
 function makePerson(o){
   const g=new THREE.Group(),s=o.scale||1;
   const skin=mat(o.skin),hair=mat(o.hair),shirt=mat(o.shirt),pants=mat(o.pants),shoes=mat(o.shoes),eye=mat(o.eyeColor||0x1b1b22),white=mat(0xf6f3ea);
@@ -2612,6 +2617,15 @@ function makePerson(o){
   if(o.robe)part(g,mat(o.robe),.5*s,.44*s,.3*s,0,.5*s,0);
   if(o.apron)part(g,mat(o.apron),.38*s,.62*s,.02*s,0,.82*s,-.14*s);
   if(o.antenna){const am=mat(o.antenna,false);for(const sx of [-1,1]){part(head,am,.04*s,.22*s,.04*s,sx*.12*s,.32*s,0);part(head,am,.09*s,.09*s,.09*s,sx*.12*s,.45*s,0);}}
+  if(o.armor==='rainbow'){
+    const R=k=>RAINBOW[k%7];
+    part(head,R(0),.47*s,.12*s,.45*s,0,.2*s,0);part(head,R(1),.47*s,.24*s,.06*s,0,.08*s,.2*s);
+    for(const sx of [-1,1])part(head,R(2),.05*s,.26*s,.45*s,sx*.22*s,.06*s,0);
+    part(head,R(6),.08*s,.1*s,.08*s,0,.3*s,0);
+    part(g,R(3),.5*s,.42*s,.3*s,0,1.06*s,0);part(g,R(4),.5*s,.16*s,.3*s,0,.78*s,0);
+    for(const a of arms)part(a,R(5),.19*s,.18*s,.22*s,0,-.06*s,0);
+    legs.forEach((l,i)=>{part(l,R(4+i),.23*s,.3*s,.25*s,0,-.18*s,0);part(l,R(2+i),.24*s,.13*s,.3*s,0,-.56*s,-.02*s);});
+  }
   if(o.helmet){const gm=new THREE.MeshBasicMaterial({color:0xcfeeff,transparent:true,opacity:.28,depthWrite:false});if(matSink)matSink.push(gm);part(head,gm,.6*s,.6*s,.58*s,0,.03*s,0);part(g,mat(0xe8e8ee),.4*s,.5*s,.16*s,0,1.02*s,.2*s);}
   return {group:g,head,legs,arms,h:1.72*s,r:.3,tagY:1.95*s+.18+(o.helmet?.12:0)};
 }
@@ -3063,6 +3077,7 @@ function pickGloomie(maxT,o,dir){
 const hurtEl=document.getElementById('hurt');
 function hurtPlayer(from){
   if(player.hurtT>0||player.fly||driving)return;
+  if(lookOf(me).armor==='rainbow'&&Math.random()<.5){player.hurtT=.6;burst(player.pos.x,player.pos.y+1.2,player.pos.z,pick([0xff4040,0xffb030,0xfff040,0x40e060,0x40a0ff,0xa060ff]),12);tone('triangle',880,1320,.15,.06);toast('Your rainbow armour blocked it!',1200);return;}
   player.hp--;player.hurtT=1;player.lastHit=performance.now();sfx('hurt');
   tv.set(player.pos.x-from.x,0,player.pos.z-from.z);if(tv.lengthSq()<1e-4)tv.set(1,0,0);tv.normalize();
   player.kb.set(tv.x*7,0,tv.z*7);player.vel.y=5.5;
@@ -4140,7 +4155,7 @@ function personOpts(lk,n){
     top:lk.topStyle,accent:lk.accent!=null?lk.accent:0xf2f2f2,bottom:lk.bottom||'trousers',shoeStyle:lk.shoeStyle||'shoes',sneaker:lk.shoeStyle==='trainers'?(lk.shoeAccent!=null?lk.shoeAccent:0xf2f2f2):null,
     eyeColor:lk.eyeColor,eyeStyle:lk.eyeStyle,mouth:lk.mouth,
     cowboy:lk.hat==='cowboy'?hc:null,party:lk.hat==='party'?hc:null,tophat:lk.hat==='tophat'?hc:null,bandana:lk.hat==='bandana'?hc:null,
-    cape:lk.cape?xc:null,backpack:lk.backpack?xc:null,scarf:lk.scarf?xc:null,ring:lk.ring?xc:null,print:lk.print&&lk.print!=='none'?lk.print:null,
+    cape:lk.cape?xc:null,backpack:lk.backpack?xc:null,scarf:lk.scarf?xc:null,ring:lk.ring?xc:null,armor:lk.armor||'none',print:lk.print&&lk.print!=='none'?lk.print:null,
     hood:lk.topStyle==='hoodie',stripe:lk.topStyle==='hoodie'?0xf2f2f2:null,stripes:lk.topStyle==='stripes'?0xf2f2f2:null,jacket:lk.topStyle==='jacket'?0xf2f2f2:null,
     cap:lk.hat==='cap'?lk.hatColor:null,hat:lk.hat==='sunhat'?lk.hatColor:null,band:lk.hat==='sunhat'?0xb0402e:null,crown:lk.hat==='crown',
     headphones:lk.hat==='headphones'?lk.hatColor:null,beanie:lk.hat==='beanie'?lk.hatColor:null,glasses:lk.glasses,
@@ -4209,6 +4224,7 @@ function renderLookOpts(){
     optRow(pane,'Cape',[[0,'None'],[1,'Cape']],L.cape?1:0,upd('cape'));
     optRow(pane,'Backpack',[[0,'None'],[1,'Backpack']],L.backpack?1:0,upd('backpack'));
     optRow(pane,'Scarf',[[0,'None'],[1,'Scarf']],L.scarf?1:0,upd('scarf'));
+    optRow(pane,'Armour',[['none','None'],['rainbow','Rainbow armour']],L.armor||'none',upd('armor'));
     optRow(pane,'Block halo',[[0,'None'],[1,'Block halo']],L.ring?1:0,upd('ring'));
     optRow(pane,'Cape, backpack, scarf and halo colour',LOOK_OPTS.extra,L.extraColor!=null?L.extraColor:0xd2453c,upd('extraColor'),'swatch');
   }
@@ -4238,7 +4254,7 @@ document.getElementById('lookRandom').addEventListener('click',()=>{
     pants:P(LOOK_OPTS.pants),bottom:P(['trousers','trousers','shorts','skirt']),shoes:P(LOOK_OPTS.shoes),shoeStyle:P(['trainers','shoes','boots','sandals']),shoeAccent:P(LOOK_OPTS.extra),
     eyeStyle:P(['normal','normal','big','happy','sleepy','wink']),eyeColor:P(LOOK_OPTS.eye),mouth:P(['smile','smile','grin','straight','small','open','tongue']),
     hat:P(['none','none','cap','beanie','sunhat','cowboy','tophat','party','bandana','headphones','crown']),hatColor:P(LOOK_OPTS.hatColor),glasses:P(['none','none','glasses','sunglasses']),
-    cape:Math.random()<.2?1:0,backpack:Math.random()<.2?1:0,scarf:Math.random()<.15?1:0,extraColor:P(LOOK_OPTS.extra)};
+    cape:Math.random()<.2?1:0,armor:Math.random()<.15?'rainbow':'none',backpack:Math.random()<.2?1:0,scarf:Math.random()<.15?1:0,extraColor:P(LOOK_OPTS.extra)};
   renderLookOpts();refreshLook();sfx('ui');
 });
 document.getElementById('lookReset').addEventListener('click',()=>{editLook=Object.assign({},DEFAULT_LOOKS[editWho]||DEFAULT_LOOKS.Sathvik);renderLookOpts();refreshLook();});
@@ -4606,11 +4622,23 @@ function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);c
 addEventListener('resize',resize);
 
 let last=performance.now(),hudT=0;
+let perfAcc=0,perfN=0,perfT=0,pxr=renderer.getPixelRatio();
+const PXR_MAX=pxr,PXR_MIN=isTouch?.6:.75;
+function adaptQuality(raw){
+  if(!playing||buildQueue.length)return;
+  perfAcc+=raw;perfN++;perfT+=raw;
+  if(perfT<2)return;
+  const avg=perfAcc/perfN;perfAcc=0;perfN=0;perfT=0;
+  let n=pxr;
+  if(avg>1/42)n=Math.max(PXR_MIN,pxr-.15);else if(avg<1/57&&pxr<PXR_MAX)n=Math.min(PXR_MAX,pxr+.1);
+  if(Math.abs(n-pxr)>.01){pxr=n;renderer.setPixelRatio(pxr);resize();}
+}
 function frame(now){
-  const dt=Math.min(.05,(now-last)/1000);last=now;
+  const raw=Math.min(.25,(now-last)/1000);
+  const dt=Math.min(.05,raw);last=now;adaptQuality(raw);
   if(buildQueue.length){
     const t0=performance.now();
-    while(buildQueue.length&&performance.now()-t0<12){const c=buildQueue.pop();buildChunk(c[0],c[1]);}
+    while(buildQueue.length&&performance.now()-t0<(isTouch&&playing?7:12)){const c=buildQueue.pop();buildChunk(c[0],c[1]);}
     if(!buildQueue.length)statusEl.textContent='Ready';
   }
   const live=playing&&!buildQueue.length;
@@ -4624,15 +4652,15 @@ function frame(now){
     if(night&&!wasNight&&monstersOn&&REALM.gloom)say(buddies[0],'It’s getting dark! Gloomies come out at night.');
     if(!night&&wasNight&&monstersOn&&REALM.gloom)say(buddies[0],'Morning! The Gloomies are gone.');
     wasNight=night;
-    chatT-=dt;if(chatT<=0){chatT=35+Math.random()*25;const b=pick(buddies);say(b,pick(buddyLines(b.kind)));}
+    chatT-=dt;if(chatT<=0){chatT=35+Math.random()*25;const b=pick(buddies);if(b)say(b,pick(buddyLines(b.kind)));}
     updateGloomies(dt,night&&!!REALM.gloom);updateZombies(dt,now,night);swordCD=Math.max(0,swordCD-dt);
     for(const b of buddies)updateBuddy(b,dt);
-    for(const e of villagers)updateVillager(e,dt);if(village)for(const e of golems)updateGolem(e,dt);
+    for(const e of villagers){const far=e.pos.distanceToSquared(player.pos)>3600;e.group.visible=!far;if(!far)updateVillager(e,dt);}if(village)for(const e of golems)updateGolem(e,dt);
     checkQuests(dt);updateRealmFX(dt,now);
     for(const e of pets)updatePet(e,dt);updateBalls(dt);
   }
   for(const b of buddies)animate(b,live?dt:0,now);
-  for(const e of villagers)animate(e,live?dt:0,now);
+  for(const e of villagers)if(e.group.visible)animate(e,live?dt:0,now);
   for(const e of golems)animate(e,live?dt:0,now);
   for(const e of pets)animate(e,live?dt:0,now);
   if(meModel)animate(meModel,live?dt:0,now);
@@ -4643,7 +4671,7 @@ function frame(now){
   if(garageOpen)drawPreview(garagePv,dt);
   updateTips(dt);
   mapT-=dt;if(playing&&mapT<=0){mapT=.25;drawMap(minimap,false);}
-  updateParts(dt);animateWater(dt);drawWarp(dt);updateFpSword(dt);
+  updateParts(dt);animateWater(dt);updateRainbow(now);drawWarp(dt);updateFpSword(dt);
   if(beamT>0){beamT-=dt;if(beamT<=0)beam.visible=false;}
 
   const h=live?target():null;
@@ -5376,7 +5404,7 @@ function makeHoleFX(){
   g.add(halo);
   const ring=new THREE.Mesh(new THREE.RingGeometry(9.05,9.5,128,1),new THREE.MeshBasicMaterial({color:0xfff0d0,transparent:true,opacity:.9,side:THREE.DoubleSide,fog:false,depthWrite:false,blending:THREE.AdditiveBlending}));g.add(ring);
   const ball=new THREE.Mesh(new THREE.SphereGeometry(9,48,32),new THREE.MeshBasicMaterial({color:0x000000,fog:false}));ball.renderOrder=5;g.add(ball);
-  const glow=sunGlow.clone();glow.material=sunGlow.material.clone();glow.material.color=new THREE.Color(0xff9040);glow.scale.set(120,120,1);g.add(glow);
+  const glow=sunGlow.clone();glow.material=sunGlow.material.clone();glow.material.color=new THREE.Color(0xff9040);glow.scale.set(120,120,1);glow.position.set(0,0,0);g.add(glow);
   g.visible=false;scene.add(g);
   return{g,C,disk,halo,ring,ball,glow};
 }
