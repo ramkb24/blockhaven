@@ -320,6 +320,8 @@ body.touch #hearts{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .p-glacia{background:radial-gradient(circle at 35% 35%,#e8f6ff,#5aa8d8)}
 .p-crystara{background:radial-gradient(circle at 35% 35%,#e0a8ff,#5a1a8a)}
 .p-hole{background:radial-gradient(circle,#000 40%,#fff0c0 44%,#ff8a30 52%,rgba(255,120,40,.2) 70%,#05030a 72%)}
+.p-valley{background:linear-gradient(#8ec3e6 38%,#5aa84a 38% 64%,#3a7ad0 64%);border-radius:8px!important}
+.p-maze{background:repeating-linear-gradient(90deg,#3a6a3a 0 8px,#8a6a40 8px 14px),#3a6a3a;border-radius:8px!important}
 .p-beyond{background:conic-gradient(#ff3fc8,#3fe0ff,#8affb0,#ffe27a,#ff3fc8)}
 .dest.locked .planet{background:#2a2d33}
 .talkline{margin:0;font-size:16px;line-height:1.5;color:var(--bone);background:#1b2430;padding:12px 14px;border:2px solid #000}
@@ -361,6 +363,15 @@ body.touch #emeralds{bottom:calc(91px + env(safe-area-inset-bottom,0px))}
 @media (max-width:900px){body.touch #emeralds{bottom:calc(79px + env(safe-area-inset-bottom,0px))}}
 @media (max-width:640px){#emeralds{bottom:calc(145px + env(safe-area-inset-bottom,0px))}}
 #hud .more{color:var(--lichen)}
+#hud .warn{color:#ff6a5a}
+.mlevels{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.mlevel{display:flex;flex-direction:column;gap:3px;text-align:left;padding:12px;background:#1b2430;border:2px solid #000;box-shadow:inset 0 0 0 2px var(--slab-edge);color:var(--bone);font-family:var(--mono);cursor:pointer;min-height:44px}
+.mlevel b{font-family:var(--display);color:var(--torch);font-size:14px}.mlevel .nm{font-size:14px}.mlevel small{font-size:11px;color:var(--lichen)}
+.mlevel.done{box-shadow:inset 0 0 0 2px var(--moss)}.mlevel.locked{opacity:.5;cursor:default}
+.mlevel:hover:not(:disabled){box-shadow:inset 0 0 0 2px var(--torch)}
+.lcust{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.lcust input{font:16px var(--mono);padding:8px 10px;background:#0d1117;color:var(--bone);border:2px solid #000;box-shadow:inset 0 0 0 2px var(--slab-edge);width:12em}
+.lcust .note{font-size:12px;color:var(--lichen)}
 .holebtn{width:100%;margin-bottom:4px;background:#2a1408!important;color:#ffd9a0!important;box-shadow:inset 0 0 0 2px #ff8a30,inset 0 -4px 0 rgba(0,0,0,.35)!important}
 </style>
 <style>html,body{margin:0;height:100%;overscroll-behavior:none}body{position:fixed;inset:0;-webkit-text-size-adjust:100%}</style>
@@ -403,6 +414,7 @@ body.touch #emeralds{bottom:calc(91px + env(safe-area-inset-bottom,0px))}
   <div id="stick"><div id="knob"></div><span>Walk</span></div>
   <div class="tbtns">
     <button class="tbtn" id="tCar" hidden>Get in</button>
+    <button class="tbtn" id="tSword">Sword</button>
     <button class="tbtn" id="tFly">Fly</button>
     <button class="tbtn" id="tDown">Down</button>
     <button class="tbtn big" id="tJump">Jump</button>
@@ -479,6 +491,7 @@ body.touch #emeralds{bottom:calc(91px + env(safe-area-inset-bottom,0px))}
       <div class="helpcard"><div class="k"><kbd>⌘</kbd><kbd>S</kbd></div><div><b>Save your game</b><small>Press Save at the top right (or ⌘ S) to save. Give it a name the first time. The game also saves itself.</small></div></div>
       <div class="helpcard"><div class="k"><kbd>Click</kbd></div><div><b>Talk to people</b><small>Click a villager to get a quest, trade emeralds or play chess with them.</small></div></div>
       <div class="helpcard"><div class="k"><kbd>J</kbd></div><div><b>Quests and challenges</b><small>See your quests, your treasure map and the challenges you can win emeralds for.</small></div></div>
+      <div class="helpcard"><div class="k"><kbd>R</kbd></div><div><b>Sword</b><small>Swing your sword at zombies and Gloomies. Bruno the blacksmith sells iron and diamond swords.</small></div></div>
       <div class="helpcard"><div class="k"><kbd>T</kbd></div><div><b>Travel</b><small>Skyline City, Sunny Shores, the Moon, other galaxies and a black hole you can fly into.</small></div></div>
       <div class="helpcard"><div class="k"><kbd>✕</kbd></div><div><b>Treasure hunts</b><small>Buy a treasure map from Pablo. Follow the ✕ on the map and the arrow at the top, then dig down.</small></div></div>
       <div class="helpcard"><div class="k"><kbd>✦</kbd></div><div><b>Crystal hunt</b><small>12 glowing crystals are hidden on the island. Look for light beams in the sky!</small></div></div>
@@ -489,7 +502,7 @@ body.touch #emeralds{bottom:calc(91px + env(safe-area-inset-bottom,0px))}
 <div id="lookPanel" class="panel" hidden>
   <div class="slab wide" role="dialog" aria-label="Change my look">
     <div class="panel-head">
-      <div><h2 id="lookTitle">My look</h2><p>Design Sathvik, Mike or JC: hair, eyes, mouth, clothes, shoes and accessories.</p></div>
+      <div><h2 id="lookTitle">My look</h2><p>Design Sathvik, Mike, JC or a brand-new character of your own. Pick who you play as and who comes along.</p></div>
       <div class="actions"><button class="btn" id="lookRandom">Surprise me</button><button class="btn" id="lookReset">Start again</button><button class="btn" id="lookCancel">Cancel</button><button class="btn go" id="lookSave">Done</button></div>
     </div>
     <div class="designer"><canvas id="lookPreview" width="300" height="380" aria-label="Preview of your character"></canvas><div class="opts" id="lookOpts"></div></div>
@@ -611,6 +624,17 @@ body.touch #emeralds{bottom:calc(91px + env(safe-area-inset-bottom,0px))}
 
 <div id="warp" hidden><canvas id="warpCanvas"></canvas><div id="warpLabel"></div></div>
 
+<div id="mazePanel" class="panel" hidden>
+  <div class="slab wide" role="dialog" aria-label="Maze challenges">
+    <div class="panel-head">
+      <div><h2>Maze challenges</h2><p>Find the golden exit before time runs out. Zombies follow you through the maze! Pick up the green gems on the way.</p></div>
+      <div class="actions"><button class="btn" id="leaveMaze">Leave the maze</button><button class="btn go" id="closeMaze">Back to game</button></div>
+    </div>
+    <div id="mazeLevels" class="mlevels"></div>
+    <p id="mazeSword" class="qstats"></p>
+  </div>
+</div>
+
 <div id="menu">
   <div class="slab">
     <div class="eyebrow">A block-building adventure</div>
@@ -650,6 +674,7 @@ body.touch #emeralds{bottom:calc(91px + env(safe-area-inset-bottom,0px))}
       <div><dt>My look</dt><dd>L</dd></div>
       <div><dt>Car workshop</dt><dd>G</dd></div>
       <div><dt>Travel</dt><dd>T</dd></div>
+      <div><dt>Swing your sword</dt><dd>R</dd></div>
       <div><dt>Quests and challenges</dt><dd>J</dd></div>
       <div><dt>Talk to someone</dt><dd>Click them</dd></div>
     </dl>
@@ -1754,7 +1779,8 @@ function rebuildSet(set){for(const k of set){const [a,b]=k.split(',').map(Number
 
 /* ---------- saving ---------- */
 let saveTimer=0;
-function snapshot(){return{seed,rl:realm,rs:realmStore,pg:prog,edits:encodeEdits(edits),cars:cars.map(c=>[+c.pos.x.toFixed(2),+c.pos.y.toFixed(2),+c.pos.z.toFixed(2),+c.yaw.toFixed(2),c.spec]),pa:pantry,fo:foods,gp:pets.map(e=>[e.pet,+e.pos.x.toFixed(2),+e.pos.y.toFixed(2),+e.pos.z.toFixed(2),e.name,e.follow?1:0]),bl:bestLap,p:[player.pos.x,player.pos.y,player.pos.z,player.yaw,player.pitch],t:worldTime,m:monstersOn,me,hb:HOTBAR,st:settings,cr:[...collected],cs:currentSlot};}
+function snapshot(){const s=snapshot0();if(realm==='maze'){const from=mazeFrom&&mazeFrom!=='maze'?mazeFrom:'home',st=realmStore[from]||{};s.rl=from;s.edits=st.e||'';s.cars=st.c||[];s.gp=st.g||[];s.rs=Object.assign({},realmStore);delete s.rs[from];delete s.rs.maze;s.p=null;}return s;}
+function snapshot0(){return{seed,rl:realm,rs:realmStore,pg:prog,edits:encodeEdits(edits),cars:cars.map(c=>[+c.pos.x.toFixed(2),+c.pos.y.toFixed(2),+c.pos.z.toFixed(2),+c.yaw.toFixed(2),c.spec]),pa:pantry,fo:foods,gp:pets.map(e=>[e.pet,+e.pos.x.toFixed(2),+e.pos.y.toFixed(2),+e.pos.z.toFixed(2),e.name,e.follow?1:0]),bl:bestLap,p:[player.pos.x,player.pos.y,player.pos.z,player.yaw,player.pitch],t:worldTime,m:monstersOn,me,hb:HOTBAR,st:settings,cr:[...collected],cs:currentSlot};}
 function save(){
   clearTimeout(saveTimer);
   saveTimer=setTimeout(()=>{try{localStorage.setItem(SAVE_KEY,JSON.stringify(snapshot()));}catch(e){}},500);
@@ -1867,12 +1893,14 @@ function breakBlock(){
   const d=aimDir();
   const g=d?pickGloomie(h?h.t:REACH,camera.position,d):null;
   {const pet=d?pickPet(h?h.t:REACH+camSmooth,camera.position,d):null;if(pet){say(pet,pick(['Hey, that tickles!','I am your friend!','Clunk!']));return;}}
-  if(g){hitGloomie(g,1,camera.position);return;}
+  if(g){hitGloomie(g,SWORDS[swordTier()].dmg,camera.position);fpSwingT=.3;if(meModel)meModel.swing=.35;return;}
+  {const zb=d?pickZombie(h?h.t:REACH+1,camera.position,d):null;if(zb){hitZombie(zb,SWORDS[swordTier()].dmg,player.pos);fpSwingT=.3;if(meModel)meModel.swing=.35;tone('square',160,80,.1,.08);return;}}
   if(driving)return;
   const car=d?pickCar(h?h.t:REACH+camSmooth,camera.position,d):null;
   if(car){removeCar(car);return;}
   {const npc=d?pickNPC(h?h.t:REACH+camSmooth,camera.position,d):null;if(npc){openTalk(npc);return;}}
   if(!h)return;
+  if(realm==='maze'){toast('No digging in the maze. Find the way out!',1500);return;}
   if(isTreasure(h.x,h.y,h.z)){useBlock(h);return;}
   if(BLOCKS[h.b]&&BLOCKS[h.b].use==='harvest'&&!settings.brush){harvest(h,BLOCKS[h.b]);return;}
   let fill=0;
@@ -2487,6 +2515,21 @@ function makeBolt(){
   return {group:g,head,legs,arms:[armL,armR],bulb,h:1.6,r:.3,tagY:2.05};
 }
 // a blocky person: kids, villagers
+const _printTex={};
+function printTex(k){
+  if(_printTex[k])return _printTex[k];
+  const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d');g.imageSmoothingEnabled=false;
+  const px=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h);};
+  if(k==='you'){g.fillStyle='#16161a';g.font='bold 11px monospace';g.textAlign='center';g.fillText('YOU',16,15);px(20,22,2,7,'#6b4a2e');px(17,18,8,5,'#3fa34d');px(19,16,4,3,'#56b65a');}
+  else if(k==='star'){const pts=[[16,3],[19,12],[29,12],[21,18],[24,28],[16,22],[8,28],[11,18],[3,12],[13,12]];g.fillStyle='#f2c230';g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.fill();}
+  else if(k==='heart'){g.fillStyle='#e8414a';g.beginPath();g.arc(11,12,6,0,7);g.arc(21,12,6,0,7);g.fill();g.beginPath();g.moveTo(5,14);g.lineTo(27,14);g.lineTo(16,27);g.fill();}
+  else if(k==='bolt'){g.fillStyle='#f2c230';g.beginPath();[[18,2],[7,18],[15,18],[12,30],[25,12],[17,12],[21,2]].forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.fill();}
+  else if(k==='seven'){g.fillStyle='#f6f6f6';g.font='bold 26px monospace';g.textAlign='center';g.fillText('7',16,26);}
+  else if(k==='ten'){g.fillStyle='#f6f6f6';g.font='bold 20px monospace';g.textAlign='center';g.fillText('10',16,24);}
+  else if(k==='smile'){g.fillStyle='#f2c230';g.beginPath();g.arc(16,16,12,0,7);g.fill();px(11,11,3,4,'#222');px(18,11,3,4,'#222');px(10,19,12,2,'#222');px(9,17,2,2,'#222');px(21,17,2,2,'#222');}
+  else if(k==='planet'){g.fillStyle='#7a52c8';g.beginPath();g.arc(16,16,8,0,7);g.fill();px(3,15,26,3,'#f2c230');}
+  const t=new THREE.CanvasTexture(c);t.magFilter=THREE.NearestFilter;t.minFilter=THREE.NearestFilter;_printTex[k]=t;return t;
+}
 function makePerson(o){
   const g=new THREE.Group(),s=o.scale||1;
   const skin=mat(o.skin),hair=mat(o.hair),shirt=mat(o.shirt),pants=mat(o.pants),shoes=mat(o.shoes),eye=mat(o.eyeColor||0x1b1b22),white=mat(0xf6f3ea);
@@ -2510,7 +2553,8 @@ function makePerson(o){
   if(o.stripe)part(g,mat(o.stripe),.47*s,.08*s,.27*s,0,1.08*s,0);
   if(o.stripes){const sm=mat(o.stripes);for(const y of [.82,.97,1.12])part(g,sm,.47*s,.06*s,.27*s,0,y*s,0);}
   if(o.jacket){part(g,mat(o.jacket),.14*s,.6*s,.02*s,0,.97*s,-.135*s);part(g,mat(0x2a2d33),.03*s,.6*s,.025*s,.075*s,.97*s,-.138*s);part(g,mat(0x2a2d33),.03*s,.6*s,.025*s,-.075*s,.97*s,-.138*s);}
-  const armMat=o.top==='vest'||o.top==='dress'?skin:shirt;
+  const armMat=o.top==='vest'||o.top==='dress'?skin:o.top==='raglan'?acc:shirt;
+  if(o.print){const pm=new THREE.MeshBasicMaterial({map:printTex(o.print),transparent:true,alphaTest:.3});if(matSink)matSink.push(pm);const pp=new THREE.Mesh(unitBox,pm);pp.scale.set(.4*s,.4*s,.004);pp.position.set(0,1.0*s,-.132*s);g.add(pp);}
   const arms=[limb(g,armMat,.15*s,.56*s,.18*s,-.31*s,1.26*s,0),limb(g,armMat,.15*s,.56*s,.18*s,.31*s,1.26*s,0)];
   for(const a of arms){part(a,skin,.14*s,.13*s,.16*s,0,-.55*s,0);if(o.top==='football'||o.top==='hero')part(a,acc,.155*s,.07*s,.185*s,0,o.top==='hero'?-.45*s:-.24*s,0);if(o.top==='vest'||o.top==='dress')part(a,shirt,.155*s,.1*s,.185*s,0,-.03*s,0);}
   const head=new THREE.Group();head.position.set(0,1.49*s,0);g.add(head);
@@ -2561,6 +2605,7 @@ function makePerson(o){
   if(o.party){const hm=mat(o.party);part(head,hm,.3*s,.1*s,.3*s,0,.26*s,0);part(head,hm,.2*s,.1*s,.2*s,0,.36*s,0);part(head,hm,.1*s,.1*s,.1*s,0,.46*s,0);part(head,mat(0xf2c230),.08*s,.08*s,.08*s,0,.54*s,0);}
   if(o.tophat){const hm=mat(o.tophat);part(head,hm,.6*s,.04*s,.58*s,0,.23*s,0);part(head,hm,.38*s,.36*s,.36*s,0,.42*s,0);part(head,mat(0xd2453c),.39*s,.05*s,.37*s,0,.28*s,0);}
   if(o.bandana)part(head,mat(o.bandana),.45*s,.07*s,.43*s,0,.17*s,0);
+  if(o.ring){const rm=mat(o.ring);for(let i=0;i<12;i++){const a=i/12*Math.PI*2;part(head,rm,.15*s,.15*s,.15*s,Math.cos(a)*.48*s,.08*s+Math.sin(a)*.48*s,.1*s);}}
   if(o.cape)part(g,mat(o.cape),.46*s,.92*s,.04*s,0,.84*s,.16*s);
   if(o.backpack){const bm=mat(o.backpack);part(g,bm,.34*s,.4*s,.14*s,0,1.0*s,.2*s);part(g,mat(0x2a2d33),.26*s,.05*s,.15*s,0,1.08*s,.205*s);}
   if(o.scarf){const sm=mat(o.scarf);part(g,sm,.48*s,.08*s,.3*s,0,1.25*s,0);part(g,sm,.08*s,.24*s,.03*s,.12*s,1.12*s,-.15*s);}
@@ -2675,8 +2720,13 @@ function createBuddies(){
   const helmet=!!(REALM&&REALM.space&&realm!=='beyond');
   buddies.push(makeEntity(build(()=>makePerson(Object.assign(personOpts(lookOf('Mike'),'Mike'),{helmet}))),'Mike',PEOPLE.Mike.color,{kind:'kid',off:[-1.9,.3]}));
   buddies.push(makeEntity(build(()=>makePerson(Object.assign(personOpts(lookOf('JC'),'JC'),{helmet}))),'JC',PEOPLE.JC.color,{kind:'kid',off:[1.9,.3]}));
+  const extra=[];if(me!=='Sathvik')extra.push('Sathvik');
+  for(const n of (settings.bring||[]))if(n!==me&&!extra.includes(n)&&PEOPLE[n])extra.push(n);
+  const OFFS=[[-1.2,2.3],[1.2,2.3],[0,3.4]];
+  extra.slice(0,3).forEach((n,i)=>buddies.push(makeEntity(build(()=>makePerson(Object.assign(personOpts(lookOf(n),n),{helmet}))),n,PEOPLE[n].color,{kind:'kid',off:OFFS[i]})));
   if(meModel)disposeEntity(meModel);
   meModel=makeEntity(build(()=>makePerson(Object.assign(personOpts(lookOf(me),me),{helmet}))),null,null,{kind:'me'});
+  attachSword();
   placeBuddies();
 }
 function placeBuddies(){
@@ -3021,7 +3071,9 @@ function hurtPlayer(from){
   tv.set(player.pos.x-from.x,0,player.pos.z-from.z);if(tv.lengthSq()<1e-4)tv.set(1,0,0);tv.normalize();
   player.kb.set(tv.x*7,0,tv.z*7);player.vel.y=5.5;
   hurtEl.classList.remove('on');void hurtEl.offsetWidth;hurtEl.classList.add('on');
+  if(player.hp<=0&&realm==='maze'){player.hp=5;renderHearts();mazeLose('The zombies got you!');spawnAtHome();placeBuddies();return;}
   if(player.hp<=0){
+    for(const z of zombies.slice())removeZombie(z,false);
     player.hp=5;player.pos.set(home[0],home[1],home[2]);player.vel.set(0,0,0);player.kb.set(0,0,0);player.yaw=0;
     while(gloomies.length)removeGloomie(gloomies[0],false);
     placeBuddies();toast('Mike helped you home!',2600);
@@ -3349,6 +3401,8 @@ function placeBlock(force){
   if(pet&&!force){pet.follow=!pet.follow;say(pet,pet.follow?`Coming, ${me}!`:'OK, I will guard this spot.');toast(pet.follow?`${pet.name} is following you`:`${pet.name} will stay here. Click again to call them back.`,2200);save();return;}
   const npc=d?pickNPC(h?h.t:REACH+camSmooth,camera.position,d):null;
   if(npc&&!force){openTalk(npc);return;}
+  {const zb=d?pickZombie(h?h.t:REACH+1,camera.position,d):null;if(zb){swordAttack();hitZombie(zb,0,player.pos);return;}}
+  if(realm==='maze'&&!force){toast('No building in the maze!',1500);return;}
   const car=d?pickCar(h?h.t:REACH+camSmooth,camera.position,d):null;
   if(car&&!force){enterCar(car);return;}
   if(!h)return;
@@ -3564,8 +3618,27 @@ playBtn.addEventListener('click',play);
 function updateMonsterBtn(){monsterBtn.textContent=monstersOn?'Gloomies: on':'Gloomies: off';monsterBtn.setAttribute('aria-pressed',monstersOn?'true':'false');}
 monsterBtn.addEventListener('click',()=>{monstersOn=!monstersOn;updateMonsterBtn();save();});
 
+const CUSTOM_COLORS=['#7fe0a8','#ffb35c','#c3a6ff','#7fd6ff','#ff9fc7','#ffe27a','#a9d67a','#ff8a7a'];
+function registerCustoms(){
+  if(!Array.isArray(settings.custom))settings.custom=[];
+  if(!settings.preset1){
+    settings.preset1=true;
+    if(!settings.custom.some(c=>c.name==='Leaf')){
+      settings.custom.push({name:'Leaf',color:'#7fe0a8'});
+      settings.looks=Object.assign({},settings.looks||{},{Leaf:{skin:0xe8b894,hair:0x16120f,hairStyle:'fringe',top:0xf2f2f2,topStyle:'raglan',accent:0x2a8a5a,print:'you',
+        pants:0x2a2d33,bottom:'trousers',shoes:0x2f6ed8,shoeStyle:'trainers',shoeAccent:0xbfc4c8,eyeStyle:'normal',eyeColor:0x1b1b22,mouth:'straight',hat:'none',hatColor:0xf08a24,glasses:'none',ring:1,extraColor:0x2a9a6a}});
+      if(!Array.isArray(settings.bring))settings.bring=[];if(!settings.bring.includes('Leaf'))settings.bring.push('Leaf');
+    }
+  }
+  for(const c of settings.custom){
+    PEOPLE[c.name]={color:c.color||'#7fe0a8',scale:.92};
+    if(!DEFAULT_LOOKS[c.name])DEFAULT_LOOKS[c.name]=Object.assign({},DEFAULT_LOOKS.Sathvik,(settings.looks||{})[c.name]||{});
+  }
+}
+const allNames=()=>['Sathvik','Mike','JC',...(settings.custom||[]).map(c=>c.name)];
 function setMe(n,rebuild){
-  me='Sathvik';
+  registerCustoms();
+  me=(settings.playAs&&allNames().includes(settings.playAs)&&settings.playAs!=='Mike'&&settings.playAs!=='JC')?settings.playAs:'Sathvik';
   if(rebuild){createBuddies();save();}
 }
 
@@ -3585,6 +3658,8 @@ nwBtn.addEventListener('click',()=>{
 addEventListener('keydown',e=>{
   if(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')){if(e.code==='Escape'){e.target.blur();if(buildOpen)closeBuild();else if(saveOpen)closeSaves();else if(garageOpen)closeGarage();}return;}
   if(saveOpen){if(e.code==='Escape'){e.preventDefault();closeSaves();}return;}
+  if(mazeOpen){if(e.code==='Escape'){e.preventDefault();closeMazePanel();}return;}
+  if(lookOpen&&e.target&&e.target.tagName==='INPUT')return;
   if(talkOpen||questOpen||travelOpen||chessOpen){if(e.code==='Escape'||(questOpen&&e.code==='KeyJ')||(travelOpen&&e.code==='KeyT')){e.preventDefault();if(talkOpen)closeTalk();if(questOpen)closeQuests();if(travelOpen)closeTravel();if(chessOpen)closeChess();}return;}
   if(lookOpen||garageOpen||kitchenOpen){if(e.code==='Escape'){e.preventDefault();if(lookOpen)closeLook();if(garageOpen)closeGarage();if(kitchenOpen)closeKitchen();}return;}
   if((e.metaKey||e.ctrlKey)&&e.code==='KeyS'){e.preventDefault();if(started)quickSave();return;}
@@ -3600,7 +3675,8 @@ addEventListener('keydown',e=>{
   keys[e.code]=true;
   if(e.code.startsWith('Digit')){const n=+e.code.slice(5);if(n>=1&&n<=9){selectSlot(n-1);setTool('build');}}
   if(e.code==='KeyF'&&!driving){player.fly=!player.fly;player.vel.y=0;toast(player.fly?'Flying':'Walking');}
-  if(e.code==='KeyT'){openTravel();}
+  if(e.code==='KeyR'){swordAttack();}
+  if(e.code==='KeyT'){if(realm==='maze'&&!(maze&&maze.running))openMazePanel();else openTravel();}
   if(e.code==='KeyJ'){openQuests();}
   if(e.code==='KeyX'){setTool(tool==='dig'?'build':'dig');toast(tool==='dig'?'Dig: click blocks to break them':'Build: click to place blocks',1800);}
   if(e.code==='KeyB'){openBuild();}
@@ -3705,6 +3781,7 @@ if(isTouch){
   const hold=(id,on,off)=>{const el=document.getElementById(id);
     el.addEventListener('touchstart',e=>{e.preventDefault();el.classList.add('on');if(playing)on();},{passive:false});
     const up=e=>{el.classList.remove('on');off&&off();};el.addEventListener('touchend',up);el.addEventListener('touchcancel',up);};
+  hold('tSword',()=>swordAttack());
   hold('tFly',()=>{if(driving)return;player.fly=!player.fly;player.vel.y=0;toast(player.fly?'Flying: Jump goes up, Down goes down':'Walking');});
   hold('tJump',()=>{const l=liftUnder();if(l){liftGo(l,1);return;}touchJump=true;},()=>{touchJump=false;});
   hold('tDown',()=>{const l=liftUnder();if(l){liftGo(l,-1);return;}touchDown=true;},()=>{touchDown=false;});
@@ -3721,7 +3798,7 @@ function updateTouchButtons(dt){
 }
 
 /* ---------- settings ---------- */
-const settings={cam:1,daynight:true,autojump:true,sound:true,seenHelp:false,brush:0,looks:{},car:Object.assign({},CAR_PRESETS[6].spec)};
+const settings={cam:1,daynight:true,autojump:true,sound:true,seenHelp:false,brush:0,looks:{},custom:[],playAs:'Sathvik',bring:[],preset1:false,car:Object.assign({},CAR_PRESETS[6].spec)};
 const CAM_NAMES=['your eyes','behind you','far away'];
 let lastLookT=0,turnHold=0,camSmooth=4.2,meModel=null,mapOpen=false,helpOpen=false,playTime=0;
 function setBtn(id,label,on){const b=document.getElementById(id);b.textContent=label;b.setAttribute('aria-pressed',on?'true':'false');}
@@ -4049,7 +4126,7 @@ const LOOK_OPTS={
   shoes:[0xf2f2f2,0x2a2d33,0x3a2a22,0xd2453c,0x2f6ed8,0xf2c230],
   hatColor:[0xf08a24,0xd2453c,0x2f6ed8,0x3fa34d,0x2a2d33,0xf2f2f2,0xe86fa8,0x7a52c8],
   eye:[0x1b1b22,0x5a3417,0x8a5a2b,0x2f6ed8,0x3fa34d,0x7a8a96,0x7a52c8,0xd9a441],
-  extra:[0xd2453c,0xf07a1a,0xf2c230,0x3fa34d,0x2fa8b8,0x2f6ed8,0x7a52c8,0xe86fa8,0xf2f2f2,0x2a2d33],
+  extra:[0xd2453c,0xf07a1a,0xf2c230,0x3fa34d,0x2a8a5a,0x2fa8b8,0x2f6ed8,0x7a52c8,0xe86fa8,0xf2f2f2,0xbfc4c8,0x2a2d33],
 };
 LOOK_OPTS.skin.push(0xfbe3d0,0xd9a07a,0x6b4430,0x3e2618);
 LOOK_OPTS.top.push(0x8a3a3a,0x1f2a44,0x9aa3ad,0xd8d0c0);
@@ -4062,7 +4139,7 @@ function personOpts(lk,n){
     top:lk.topStyle,accent:lk.accent!=null?lk.accent:0xf2f2f2,bottom:lk.bottom||'trousers',shoeStyle:lk.shoeStyle||'shoes',sneaker:lk.shoeStyle==='trainers'?(lk.shoeAccent!=null?lk.shoeAccent:0xf2f2f2):null,
     eyeColor:lk.eyeColor,eyeStyle:lk.eyeStyle,mouth:lk.mouth,
     cowboy:lk.hat==='cowboy'?hc:null,party:lk.hat==='party'?hc:null,tophat:lk.hat==='tophat'?hc:null,bandana:lk.hat==='bandana'?hc:null,
-    cape:lk.cape?xc:null,backpack:lk.backpack?xc:null,scarf:lk.scarf?xc:null,
+    cape:lk.cape?xc:null,backpack:lk.backpack?xc:null,scarf:lk.scarf?xc:null,ring:lk.ring?xc:null,print:lk.print&&lk.print!=='none'?lk.print:null,
     hood:lk.topStyle==='hoodie',stripe:lk.topStyle==='hoodie'?0xf2f2f2:null,stripes:lk.topStyle==='stripes'?0xf2f2f2:null,jacket:lk.topStyle==='jacket'?0xf2f2f2:null,
     cap:lk.hat==='cap'?lk.hatColor:null,hat:lk.hat==='sunhat'?lk.hatColor:null,band:lk.hat==='sunhat'?0xb0402e:null,crown:lk.hat==='crown',
     headphones:lk.hat==='headphones'?lk.hatColor:null,beanie:lk.hat==='beanie'?lk.hatColor:null,glasses:lk.glasses,
@@ -4072,13 +4149,46 @@ let lookOpen=false,lookPv=null,editLook=null,editWho='Sathvik',lookTab='hair';
 const lookPanel=document.getElementById('lookPanel');
 const LOOK_TABS=[['body','Skin'],['hair','Hairstyle'],['eyes','Eyes'],['mouth','Mouth'],['tops','Tops'],['bottoms','Bottoms'],['shoes','Footwear'],['extras','Accessories']];
 const HAIRS=[['short','Short'],['long','Long'],['spiky','Spiky'],['curly','Curly'],['fringe','Side fringe'],['bun','Bun'],['ponytail','Ponytail'],['afro','Big and fluffy'],['mohawk','Mohawk'],['bald','No hair']];
-const TOPS=[['tshirt','T-shirt'],['hoodie','Hoodie'],['stripes','Stripy'],['jacket','Jacket'],['football','Football shirt'],['suit','Smart suit'],['hero','Hero suit'],['vest','Vest'],['dress','Dress']];
+const TOPS=[['tshirt','T-shirt'],['raglan','Two-colour top'],['hoodie','Hoodie'],['stripes','Stripy'],['jacket','Jacket'],['football','Football shirt'],['suit','Smart suit'],['hero','Hero suit'],['vest','Vest'],['dress','Dress']];
 function renderLookOpts(){
   const box=document.getElementById('lookOpts');box.innerHTML='';
   const L=editLook,upd=(k)=>v=>{L[k]=v;refreshLook();};
   const who=document.createElement('div');who.className='lwho';
-  for(const n of ['Sathvik','Mike','JC']){const b=document.createElement('button');b.className='ch'+(n===editWho?' on':'');b.textContent=n;b.addEventListener('click',()=>{if(n===editWho)return;keepEdit();editWho=n;editLook=lookEdits[n]||lookOf(n);document.getElementById('lookTitle').textContent=n+'’s look';renderLookOpts();refreshLook();sfx('ui');});who.appendChild(b);}
+  for(const n of allNames()){const b=document.createElement('button');b.className='ch'+(n===editWho?' on':'');b.textContent=n;b.addEventListener('click',()=>{if(n===editWho)return;keepEdit();editWho=n;editLook=lookEdits[n]||lookOf(n);document.getElementById('lookTitle').textContent=n+'’s look';renderLookOpts();refreshLook();sfx('ui');});who.appendChild(b);}
+  const nb=document.createElement('button');nb.className='ch go';nb.textContent='+ New character';nb.addEventListener('click',()=>{newCharForm=!newCharForm;renderLookOpts();});who.appendChild(nb);
   box.appendChild(who);
+  if(newCharForm){
+    const f=document.createElement('div');f.className='lcust';
+    f.innerHTML='<input id="newCharName" maxlength="14" placeholder="Name your character" aria-label="New character name"><button class="btn go" id="newCharGo">Create</button><span class="note">Then design their look below.</span>';
+    box.appendChild(f);
+    const go=()=>{const v=(document.getElementById('newCharName').value||'').replace(/[^A-Za-z0-9 '\-]/g,'').trim().slice(0,14);
+      if(!v){toast('Type a name first',1500);return;}
+      if(allNames().some(n=>n.toLowerCase()===v.toLowerCase())){toast('That name is taken. Try another!',1800);return;}
+      keepEdit();settings.custom.push({name:v,color:CUSTOM_COLORS[settings.custom.length%CUSTOM_COLORS.length]});
+      DEFAULT_LOOKS[v]=Object.assign({},DEFAULT_LOOKS.Sathvik,{top:0x3fa34d,hair:0x4a2c1a});registerCustoms();
+      editWho=v;editLook=Object.assign({},DEFAULT_LOOKS[v]);lookEdits[v]=editLook;newCharForm=false;
+      document.getElementById('lookTitle').textContent=v+'’s look';renderLookOpts();refreshLook();sfx('crystal');};
+    f.querySelector('#newCharGo').addEventListener('click',go);
+    f.querySelector('input').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')go();});
+    setTimeout(()=>{const i=document.getElementById('newCharName');if(i)i.focus();},30);
+  }
+  {
+    const r=document.createElement('div');r.className='lcust';const isCustom=(settings.custom||[]).some(c=>c.name===editWho);
+    const mk=(t,fn,on)=>{const b=document.createElement('button');b.className='ch'+(on?' on':'');b.textContent=t;b.addEventListener('click',fn);r.appendChild(b);return b;};
+    if(editWho!=='Mike'&&editWho!=='JC'){
+      if(settings.playAs===editWho||(editWho==='Sathvik'&&!(settings.custom||[]).some(c=>c.name===settings.playAs)))mk('You play as '+editWho,()=>{},true);
+      else mk('Play as '+editWho,()=>{settings.playAs=editWho;pendingPlayAs=true;renderLookOpts();toast(`Press Done to play as ${editWho}`,1800);});
+    }
+    if(isCustom){
+      const on=(settings.bring||[]).includes(editWho);
+      mk(on?'Comes along ✓':'Bring along',()=>{settings.bring=(settings.bring||[]).filter(n=>n!==editWho);if(!on)settings.bring.push(editWho);renderLookOpts();},on);
+      mk('Delete',()=>{if(!confirmDel){confirmDel=true;toast('Tap Delete again to remove '+editWho,2000);return;}confirmDel=false;
+        settings.custom=settings.custom.filter(c=>c.name!==editWho);settings.bring=(settings.bring||[]).filter(n=>n!==editWho);
+        if(settings.playAs===editWho)settings.playAs='Sathvik';if(settings.looks)delete settings.looks[editWho];delete lookEdits[editWho];
+        editWho='Sathvik';editLook=lookEdits.Sathvik||lookOf('Sathvik');document.getElementById('lookTitle').textContent='Sathvik’s look';renderLookOpts();refreshLook();});
+    }
+    if(r.children.length)box.appendChild(r);
+  }
   const tabs=document.createElement('div');tabs.className='ltabs';tabs.setAttribute('role','tablist');
   for(const [id,name] of LOOK_TABS){const b=document.createElement('button');b.className='ltab'+(id===lookTab?' on':'');b.textContent=name;b.setAttribute('role','tab');b.setAttribute('aria-selected',id===lookTab);b.addEventListener('click',()=>{lookTab=id;renderLookOpts();sfx('ui');});tabs.appendChild(b);}
   box.appendChild(tabs);
@@ -4088,7 +4198,7 @@ function renderLookOpts(){
   if(t==='hair'){optRow(pane,'Hairstyle',HAIRS,L.hairStyle,upd('hairStyle'));optRow(pane,'Hair colour',LOOK_OPTS.hair,L.hair,upd('hair'),'swatch');}
   if(t==='eyes'){optRow(pane,'Eyes',[['normal','Normal'],['big','Big and shiny'],['happy','Happy'],['sleepy','Sleepy'],['wink','Wink']],L.eyeStyle||'normal',upd('eyeStyle'));optRow(pane,'Eye colour',LOOK_OPTS.eye,L.eyeColor!=null?L.eyeColor:0x1b1b22,upd('eyeColor'),'swatch');}
   if(t==='mouth'){optRow(pane,'Mouth',[['smile','Smile'],['grin','Big grin'],['straight','Calm'],['small','Small'],['open','Wow!'],['tongue','Silly tongue'],['moustache','Moustache']],L.mouth||'smile',upd('mouth'));}
-  if(t==='tops'){optRow(pane,'Top',TOPS,L.topStyle,upd('topStyle'));optRow(pane,'Top colour',LOOK_OPTS.top,L.top,upd('top'),'swatch');optRow(pane,'Second colour (collars, ties, badges)',LOOK_OPTS.extra,L.accent!=null?L.accent:0xf2f2f2,upd('accent'),'swatch');}
+  if(t==='tops'){optRow(pane,'Top',TOPS,L.topStyle,upd('topStyle'));optRow(pane,'Top colour',LOOK_OPTS.top,L.top,upd('top'),'swatch');optRow(pane,'Picture on the front',[['none','None'],['you','YOU'],['star','Star'],['heart','Heart'],['bolt','Lightning'],['seven','Number 7'],['ten','Number 10'],['smile','Smiley'],['planet','Planet']],L.print||'none',upd('print'));optRow(pane,'Second colour (sleeves, collars, ties)',LOOK_OPTS.extra,L.accent!=null?L.accent:0xf2f2f2,upd('accent'),'swatch');}
   if(t==='bottoms'){optRow(pane,'Bottoms',[['trousers','Trousers'],['shorts','Shorts'],['skirt','Skirt']],L.bottom||'trousers',upd('bottom'));optRow(pane,'Colour',LOOK_OPTS.pants,L.pants,upd('pants'),'swatch');}
   if(t==='shoes'){optRow(pane,'Footwear',[['trainers','Trainers'],['shoes','Shoes'],['boots','Boots'],['sandals','Sandals']],L.shoeStyle||'shoes',upd('shoeStyle'));optRow(pane,'Colour',LOOK_OPTS.shoes,L.shoes,upd('shoes'),'swatch');optRow(pane,'Trainer stripes and soles',LOOK_OPTS.extra,L.shoeAccent!=null?L.shoeAccent:0xf2f2f2,upd('shoeAccent'),'swatch');}
   if(t==='extras'){
@@ -4098,10 +4208,11 @@ function renderLookOpts(){
     optRow(pane,'Cape',[[0,'None'],[1,'Cape']],L.cape?1:0,upd('cape'));
     optRow(pane,'Backpack',[[0,'None'],[1,'Backpack']],L.backpack?1:0,upd('backpack'));
     optRow(pane,'Scarf',[[0,'None'],[1,'Scarf']],L.scarf?1:0,upd('scarf'));
-    optRow(pane,'Cape, backpack and scarf colour',LOOK_OPTS.extra,L.extraColor!=null?L.extraColor:0xd2453c,upd('extraColor'),'swatch');
+    optRow(pane,'Block halo',[[0,'None'],[1,'Block halo']],L.ring?1:0,upd('ring'));
+    optRow(pane,'Cape, backpack, scarf and halo colour',LOOK_OPTS.extra,L.extraColor!=null?L.extraColor:0xd2453c,upd('extraColor'),'swatch');
   }
 }
-let lookEdits={};
+let lookEdits={},newCharForm=false,pendingPlayAs=false,confirmDel=false;
 function keepEdit(){lookEdits[editWho]=editLook;}
 function refreshLook(){setPreview(lookPv,()=>makePerson(personOpts(editLook,editWho)));}
 function openLook(){
@@ -4117,7 +4228,7 @@ function closeLook(){lookOpen=false;lookPanel.hidden=true;if(started&&menu.hidde
 document.getElementById('lookSave').addEventListener('click',()=>{
   keepEdit();const add={};for(const n in lookEdits)add[n]=Object.assign({},lookEdits[n]);
   settings.looks=Object.assign({},settings.looks||{},add);
-  createBuddies();save();closeLook();toast(Object.keys(add).length>1?'Everyone looks great!':'Looking great, '+editWho+'!',1800);sfx('crystal');
+  setMe(null,false);createBuddies();save();closeLook();toast(Object.keys(add).length>1?'Everyone looks great!':'Looking great, '+editWho+'!',1800);sfx('crystal');pendingPlayAs=false;
 });
 document.getElementById('lookCancel').addEventListener('click',closeLook);
 document.getElementById('lookRandom').addEventListener('click',()=>{
@@ -4129,7 +4240,7 @@ document.getElementById('lookRandom').addEventListener('click',()=>{
     cape:Math.random()<.2?1:0,backpack:Math.random()<.2?1:0,scarf:Math.random()<.15?1:0,extraColor:P(LOOK_OPTS.extra)};
   renderLookOpts();refreshLook();sfx('ui');
 });
-document.getElementById('lookReset').addEventListener('click',()=>{editLook=Object.assign({},DEFAULT_LOOKS[editWho]);renderLookOpts();refreshLook();});
+document.getElementById('lookReset').addEventListener('click',()=>{editLook=Object.assign({},DEFAULT_LOOKS[editWho]||DEFAULT_LOOKS.Sathvik);renderLookOpts();refreshLook();});
 document.getElementById('lookBtn').addEventListener('click',openLook);
 
 /* ---------- car workshop ---------- */
@@ -4446,7 +4557,7 @@ function renderHud(){
   if(player.speedT>0||player.jumpT>0)s+=`<br>${player.speedT>0?`Super speed <b>${Math.ceil(player.speedT)}s</b> `:''}${player.jumpT>0?`Super jump <b>${Math.ceil(player.jumpT)}s</b>`:''}`;
   if(realm==='home'&&crystals.length)s+=`<br>Crystals <b>${collected.size}</b> / ${crystals.length}${collected.size<crystals.length?'':' &nbsp;Champion!'}`;
   if(poofed&&realm==='home')s+=` &nbsp;·&nbsp; Gloomies poofed <b>${poofed}</b>`;
-  s+=treasureHud();
+  s+=treasureHud();s+=mazeHud();
   const q=prog.q[0];if(q)s+=`<br>Quest: ${questText(q)} <b>${qProgress(q)}/${q.n}</b>${prog.q.length>1?` <span class="more">+${prog.q.length-1} more (J)</span>`:''}`;
   if(realm==='hole'&&holeFX){const d=Math.round(player.pos.distanceTo(holeFX.C));s+=`<br>Black hole <span class="arrow">${arrowTo(holeFX.C.x,holeFX.C.z)}</span>${d} blocks${player.fly?'':' · press F to fly'}`;}
   hud.innerHTML=s;
@@ -4468,6 +4579,7 @@ function newWorld(s,saved){
   if(saved&&typeof saved.m==='boolean')monstersOn=saved.m;
   if(saved&&saved.st&&typeof saved.st==='object')for(const k of Object.keys(settings))if(typeof saved.st[k]===typeof settings[k])settings[k]=saved.st[k];
   if(!settings.car||!CAR_STATS[settings.car.body])settings.car=Object.assign({},CAR_PRESETS[6].spec);
+  setMe(null,false);
   collected=new Set(saved&&Array.isArray(saved.cr)?saved.cr:[]);celebrated=false;
   renderSettings();
   if(saved&&Array.isArray(saved.hb)&&saved.hb.length===9&&saved.hb.every(validThing))HOTBAR=saved.hb.slice();else HOTBAR=DEFAULT_HOTBAR.slice();
@@ -4512,7 +4624,7 @@ function frame(now){
     if(!night&&wasNight&&monstersOn&&REALM.gloom)say(buddies[0],'Morning! The Gloomies are gone.');
     wasNight=night;
     chatT-=dt;if(chatT<=0){chatT=35+Math.random()*25;const b=pick(buddies);say(b,pick(buddyLines(b.kind)));}
-    updateGloomies(dt,night&&!!REALM.gloom);
+    updateGloomies(dt,night&&!!REALM.gloom);updateZombies(dt,now,night);swordCD=Math.max(0,swordCD-dt);
     for(const b of buddies)updateBuddy(b,dt);
     for(const e of villagers)updateVillager(e,dt);if(village)for(const e of golems)updateGolem(e,dt);
     checkQuests(dt);updateRealmFX(dt,now);
@@ -4530,7 +4642,7 @@ function frame(now){
   if(garageOpen)drawPreview(garagePv,dt);
   updateTips(dt);
   mapT-=dt;if(playing&&mapT<=0){mapT=.25;drawMap(minimap,false);}
-  updateParts(dt);animateWater(dt);drawWarp(dt);
+  updateParts(dt);animateWater(dt);drawWarp(dt);updateFpSword(dt);
   if(beamT>0){beamT-=dt;if(beamT<=0)beam.visible=false;}
 
   const h=live?target():null;
@@ -4620,6 +4732,10 @@ const CHALLENGES=[
   ['build500','Build 500 blocks',()=>stat('placed')>=500,5],
   ['golem','Build a golem',()=>stat('golem')>=1,3],
   ['rich','Have 50 emeralds at once',()=>prog.em>=50,5],
+  ['zombie10','Defeat 10 zombies with your sword',()=>stat('zombie')>=10,5],
+  ['maze1','Escape a maze',()=>(prog.mz||0)>=1,3],
+  ['maze5','Beat all 5 maze levels',()=>(prog.mz||0)>=5,12],
+  ['valley','Explore the cave in Green Valley',()=>vis('valley'),2],
 ];
 function checkChallenges(){
   for(const [id,name,test,rew] of CHALLENGES){
@@ -4684,13 +4800,14 @@ function treasureHud(){
 /* trading */
 function addFood(id,n){foods[id]=(foods[id]||0)+(n||1);toast(`${RECIPE[id].e} ${RECIPE[id].name} is in your lunchbox (press K)`,2600);}
 function fireworks(){const cols=[0xff5a4f,0xf0b23c,0x6fe0ff,0x8affb0,0xc58cff,0xff8fd0];for(let i=0;i<16;i++)setTimeout(()=>{burst(player.pos.x+(Math.random()-.5)*16,player.pos.y+8+Math.random()*7,player.pos.z+(Math.random()-.5)*16,pick(cols),30);if(i%2===0)tone('triangle',500+Math.random()*900,200,.35,.05);},i*260);}
+function setSword(t){if(swordTier()>=t){toast('You already have that sword or a better one!',2200);prog.em+=t===1?5:12;renderEm();return;}prog.sw=t;createBuddies();toast(`You got the ${SWORDS[t].name.toLowerCase()}!`,2600);}
 const TRADES={
   cartographer:[['Treasure map',3,()=>giveMap('home')]],
   captain:[['Pirate treasure map',3,()=>giveMap('beach')]],
   baker:[['Strawberry cake',2,()=>addFood('cake')],['Cookies',1,()=>addFood('cookies')]],
   farmer:[['Basket of vegetables',1,()=>giveIngs(['tomato','carrot','lettuce','potato','strawberry'],4,'farmer')]],
   cleric:[['Super speed potion',2,()=>{player.speedT=60;toast('Super speed for 60 seconds!',2400);}],['Super jump potion',2,()=>{player.jumpT=60;toast('Super jump for 60 seconds!',2400);}],['Heal all hearts',1,()=>{player.hp=5;renderHearts();toast('All your hearts are back!',2000);}]],
-  blacksmith:[['An iron golem guard',6,()=>{const e=spawnPet('iron',player.pos.x+2,player.pos.y,player.pos.z+2,null,false);bump('golem');toast(`${e.name} the iron golem will guard this spot. Click it to make it follow you.`,3600);}]],
+  blacksmith:[['Iron sword (hits harder)',5,()=>setSword(1)],['Diamond sword (hits hardest)',12,()=>setSword(2)],['An iron golem guard',6,()=>{const e=spawnPet('iron',player.pos.x+2,player.pos.y,player.pos.z+2,null,false);bump('golem');toast(`${e.name} the iron golem will guard this spot. Click it to make it follow you.`,3600);}]],
   librarian:[['Book of crystal secrets',1,()=>{const h=crystalHint();toast(h?h.replace('Beep! ',''):'You have found every crystal already!',4200);}]],
   merchant:[['Fireworks show',2,fireworks]],
   trader:[['Golden crown for your look',5,()=>{const lk=Object.assign(lookOf(me),{hat:'crown'});settings.looks=Object.assign({},settings.looks||{},{[me]:lk});createBuddies();toast('You are wearing a golden crown!',2600);}]],
@@ -4935,6 +5052,8 @@ const REALMS={
   mars:{name:'The Red Planet',where:'Milky Way galaxy',grav:11,jumpH:2.6,space:true,sky:[0x6a2e1e,0xe0a070,0x8a4a30],bright:.93,stars:.15,body:'twomoons',spawn:'Mars base',desc:'Red rocks, a deep canyon and two little moons in the sky.'},
   glacia:{name:'Glacia',where:'Andromeda galaxy',grav:20,jumpH:1.9,space:true,sky:[0x041232,0x2a7090,0x041232],bright:.86,stars:1,aurora:1,body:'bluegiant',spawn:'Landing pad',desc:'An ice planet with frozen lakes, giant ice spikes and dancing lights in the sky.'},
   crystara:{name:'Crystara',where:'Whirlpool galaxy',grav:16,jumpH:2.3,space:true,sky:[0x12042a,0x7a2aa0,0x12042a],bright:.86,stars:1,body:'ringed',spawn:'Landing pad',desc:'A purple planet covered in glowing crystals, under a giant ringed planet.'},
+  valley:{name:'Green Valley',where:'Earth',grav:28,jumpH:1.32,daynight:true,clouds:true,spawn:'Lakeside',desc:'Stepped grassy hills, a blue lake and a stone cliff with a cave to explore.'},
+  maze:{name:'Maze Challenges',where:'Earth',grav:28,jumpH:1.32,sky:[0x1c1030,0x7a4a7a,0x1c1030],bright:.84,stars:.8,spawn:'Maze start',desc:'Five mazes full of zombies. Find the golden exit before the time runs out!'},
   hole:{name:'The Obsidian Eye',where:'A faraway galaxy',grav:10,jumpH:2.5,space:true,sky:[0x000000,0x06030c,0x000000],bright:.92,stars:1,spawn:'Space station',hole:true,yaw:Math.PI,desc:'A giant black hole with a glowing ring. Fly into it… if you dare!'},
   beyond:{name:'The Prism Dimension',where:'Inside the black hole',grav:14,jumpH:3,space:true,sky:[0x1a0038,0x00b8d8,0x3a0060],bright:1,stars:.6,swirl:1,spawn:'Portal island',desc:'Another dimension of floating neon islands. Step into the portal to go home.'},
 };
@@ -5206,7 +5325,7 @@ function genBeyond(s){
 function crystalTree(x,y,z,rnd){const th=3+((rnd()*3)|0);for(let k=1;k<=th;k++)wput(x,y+k,z,B_AMETHYST);for(let dz=-2;dz<=2;dz++)for(let dx=-2;dx<=2;dx++)for(let dy=0;dy<=2;dy++){if(Math.abs(dx)+Math.abs(dz)+dy>3)continue;if(get(x+dx,y+th+dy,z+dz)===0)wput(x+dx,y+th+dy,z+dz,B_LEAVES2>0?B_LEAVES2:6);}}
 function genRealm(id,s){
   world.fill(0);meta.fill(0);heights.fill(0);realmFX={};village=null;village_tower=null;
-  if(id==='city')genCity(s);else if(id==='beach')genBeach(s);else if(id==='hole')genHole(s);else if(id==='beyond')genBeyond(s);else genPlanet(id,s);
+  if(id==='maze')genMaze(s);else if(id==='valley')genValley(s);else if(id==='city')genCity(s);else if(id==='beach')genBeach(s);else if(id==='hole')genHole(s);else if(id==='beyond')genBeyond(s);else genPlanet(id,s);
 }
 /* people in each place */
 const REALM_PEOPLE={
@@ -5328,6 +5447,7 @@ const realmData=()=>({e:encodeEdits(edits),c:cars.map(c=>[+c.pos.x.toFixed(2),+c
 const warpEl=document.getElementById('warp'),warpCanvas=document.getElementById('warpCanvas');
 let warpT=0,warpMin=0,warpKind='space',warpStars=[];
 function startWarp(kind,label){
+  if(realm==='maze'&&mazeOpen)closeMazePanel();
   warpKind=kind;warpT=0;warpMin=kind==='hole'?2.8:kind==='space'?2:1.1;warpEl.hidden=false;warpEl.className=kind;
   document.getElementById('warpLabel').textContent=label;
   warpStars=[];for(let i=0;i<220;i++)warpStars.push([Math.random()*2-1,Math.random()*2-1,Math.random()]);
@@ -5362,10 +5482,13 @@ function goRealm(id,viaHole){
   if(id===realm){toast(`You are already in ${REALMS[id].name}`,1800);return;}
   if(driving)exitCar();
   const from=realm,R=REALMS[id];
+  if(id==='maze'&&from!=='maze')mazeFrom=from;
+  if(from==='maze'){clearMazeGems();maze=null;}
+  for(const e of zombies.slice())removeZombie(e,false);
   startWarp(viaHole?'hole':(R.space||REALMS[from].space)?'space':'earth',viaHole?'Falling into the black hole…':R.space?`Flying to ${R.name} · ${R.where}`:`Travelling to ${R.name}`);
-  realmStore[realm]=realmData();
+  if(realm!=='maze')realmStore[realm]=realmData();
   realm=id;REALM=R;
-  const st=realmStore[id];delete realmStore[id];
+  const st=id==='maze'?null:realmStore[id];delete realmStore[id];
   edits=new Map(st&&st.e?decodeEdits(st.e):[]);
   generate(seed);
   clearCars();stopEngine();
@@ -5382,6 +5505,7 @@ function goRealm(id,viaHole){
   if(!vis(id))prog.vis.push(id);bump('v_'+id);
   if(prog.tm&&prog.tm.pending&&prog.tm.r===id)setTimeout(placeTreasure,300);
   if(travelOpen)closeTravel();
+  if(id==='maze'){maze=null;setTimeout(()=>{if(realm==='maze')startMaze(mazeLevel);},50);}else if(prog)mazeLevel=Math.min((prog.mz||0)+1,MAZE_LEVELS.length);
   save();
   setTimeout(()=>{
     toast(`Welcome to ${R.name}!${R.space?` Gravity here is ${Math.round(R.grav/28*100)}% of Earth’s.`:''}`,3400);
@@ -5395,7 +5519,7 @@ const travelPanel=document.getElementById('travelPanel');
 function renderTravel(){
   const box=document.getElementById('travelList');box.innerHTML='';
   const fb=document.createElement('button');fb.className='btn go holebtn';fb.textContent=realm==='hole'?'Fly into the black hole now!':'Go to the black hole and fly in';fb.addEventListener('click',flyIntoHole);box.appendChild(fb);
-  const groups=[['On Earth',['home','city','beach']],['Into space',['moon','mars','glacia','crystara']],['Far, far away',['hole','beyond']]];
+  const groups=[['On Earth',['home','valley','city','beach','maze']],['Into space',['moon','mars','glacia','crystara']],['Far, far away',['hole','beyond']]];
   for(const [title,ids] of groups){
     const h=document.createElement('h3');h.textContent=title;box.appendChild(h);
     const grid=document.createElement('div');grid.className='dests';box.appendChild(grid);
@@ -5415,6 +5539,310 @@ function openTravel(){if(!started)return;travelOpen=true;playing=false;travelPan
 function closeTravel(){travelOpen=false;travelPanel.hidden=true;if(started&&menu.hidden)playing=true;}
 document.getElementById('travelBtn').addEventListener('click',openTravel);
 document.getElementById('closeTravel').addEventListener('click',closeTravel);
+
+/* ---------- swords, zombies and the maze challenges ---------- */
+const SWORDS=[{name:'Wooden sword',dmg:1,blade:0xa8794a},{name:'Iron sword',dmg:2,blade:0xdfe4e8},{name:'Diamond sword',dmg:3,blade:0x6fe8f0}];
+const swordTier=()=>clamp((prog&&prog.sw)||0,0,2);
+function swordModel(sc){
+  const g=new THREE.Group(),t=SWORDS[swordTier()];
+  const m=(c)=>{const mm=new THREE.MeshBasicMaterial({color:c});return mm;};
+  const box=(mm,w,h,d,x,y,z)=>{const b=new THREE.Mesh(unitBox,mm);b.scale.set(w*sc,h*sc,d*sc);b.position.set(x*sc,y*sc,z*sc);g.add(b);};
+  box(m(0x5a3a1c),.06,.22,.06,0,0,0);box(m(0x3a2a1a),.22,.05,.07,0,.12,0);box(m(t.blade),.07,.7,.03,0,.5,0);box(m(0xffffff),.02,.6,.032,-.018,.48,0);
+  return g;
+}
+let fpSword=null,swordCD=0,fpSwingT=0;
+function attachSword(){
+  if(meModel&&meModel.arms){const s=swordModel(1);s.position.set(0,-.55,-.04);s.rotation.x=-Math.PI/2;meModel.arms[1].add(s);}
+  if(fpSword)camera.remove(fpSword);
+  fpSword=swordModel(.9);fpSword.position.set(.42,-.42,-.75);fpSword.rotation.set(-.35,.25,-.35);camera.add(fpSword);
+  if(!camera.parent)scene.add(camera);
+}
+function updateFpSword(dt){
+  if(!fpSword)return;
+  fpSword.visible=started&&settings.cam===0&&!driving&&playing;
+  if(fpSwingT>0){fpSwingT=Math.max(0,fpSwingT-dt);const k=Math.sin((1-fpSwingT/.3)*Math.PI);fpSword.rotation.set(-.35-k*1.4,.25+k*.5,-.35);}
+}
+function swordAttack(){
+  if(!started||!playing||driving)return;
+  if(swordCD>0)return;swordCD=.32;fpSwingT=.3;if(meModel)meModel.swing=.35;
+  tone('sawtooth',900,200,.12,.04);
+  const dmg=SWORDS[swordTier()].dmg,fx=-Math.sin(player.yaw),fz=-Math.cos(player.yaw);
+  let hit=false;
+  const test=(pos)=>{const dx=pos.x-player.pos.x,dz=pos.z-player.pos.z,d=Math.hypot(dx,dz);return d<2.9&&Math.abs(pos.y-player.pos.y)<2&&(d<.9||(dx*fx+dz*fz)/d>.25);};
+  for(const z of zombies.slice())if(test(z.pos)){hitZombie(z,dmg,player.pos);hit=true;}
+  for(const g of gloomies.slice())if(test(g.pos)){hitGloomie(g,dmg,player.pos);hit=true;}
+  if(hit)tone('square',160,80,.1,.08);
+}
+/* zombies: slow, groaning, arms out, and they follow you */
+const zombies=[];
+function makeZombie(){
+  const p=makePerson({skin:0x7aa06a,hair:0x2f3a24,hairStyle:'short',shirt:0x4e6a78,pants:0x3d3550,shoes:0x2a2a2a,eyeColor:0x9a1010,eyeStyle:'big',mouth:'open',scale:1});
+  return p;
+}
+function spawnZombieAt(x,y,z,hp){
+  const e=makeEntity(build(makeZombie),null,null,{kind:'zombie',hp:hp||3,flash:0,atkT:1,groanT:2+Math.random()*4,r:.3,h:1.72});
+  e.pos.set(x,y,z);e.group.position.copy(e.pos);zombies.push(e);return e;
+}
+function spawnZombieNear(){
+  const p=player.pos;
+  for(let tries=0;tries<10;tries++){
+    const a=Math.random()*Math.PI*2,d=16+Math.random()*10;
+    const x=Math.floor(p.x+Math.cos(a)*d),z=Math.floor(p.z+Math.sin(a)*d);
+    if(x<1||z<1||x>=W-1||z>=D-1)continue;
+    let y=H-1;while(y>0&&get(x,y,z)===0)y--;
+    if(get(x,y,z)===8||get(x,y,z)===6||Math.abs(y+1-p.y)>10||solidAt(x,y+1,z)||solidAt(x,y+2,z))continue;
+    spawnZombieAt(x+.5,y+1,z+.5,3);return;
+  }
+}
+function removeZombie(e,counted){
+  burst(e.pos.x,e.pos.y+1,e.pos.z,counted?0x8acf6a:0x6a7a5a,16);
+  disposeEntity(e);zombies.splice(zombies.indexOf(e),1);
+  if(counted){bump('zombie');sfx('poof');if(stat('zombie')===1)setTimeout(()=>say(buddies[0],'You beat your first zombie!'),300);}
+}
+function hitZombie(e,dmg,from){
+  if(!zombies.includes(e))return;
+  e.hp-=dmg;e.flash=.18;
+  tv.set(e.pos.x-from.x,0,e.pos.z-from.z);if(tv.lengthSq()<1e-4)tv.set(1,0,0);tv.normalize();
+  e.vel.set(tv.x*7,5,tv.z*7);e.onGround=false;e.knockT=.35;
+  if(e.hp<=0)removeZombie(e,true);
+}
+function pickZombie(maxT,o,dir){
+  let best=null,bt=maxT;
+  for(const e of zombies){
+    const cx=e.pos.x-o.x,cy=e.pos.y+.9-o.y,cz=e.pos.z-o.z,t=cx*dir.x+cy*dir.y+cz*dir.z;
+    if(t<0||t>bt)continue;
+    const dx=cx-dir.x*t,dy=cy-dir.y*t,dz=cz-dir.z*t;
+    if(dx*dx+dz*dz<.5*.5&&Math.abs(dy)<1){bt=t;best=e;}
+  }
+  return best;
+}
+let zSpawnT=3;
+function updateZombies(dt,now,night){
+  const p=player.pos,inMaze=realm==='maze'&&maze&&maze.running;
+  if(!inMaze){
+    const active=night&&monstersOn&&REALM.gloom;
+    if(active&&zombies.length<3){zSpawnT-=dt;if(zSpawnT<=0){zSpawnT=7+Math.random()*7;spawnZombieNear();}}
+    if(!active&&zombies.length&&realm!=='maze'){for(const e of zombies.slice())removeZombie(e,false);return;}
+  }
+  if(inMaze&&maze)mazeFlow(dt);
+  for(const e of zombies.slice()){
+    let tx=p.x,tz=p.z;
+    if(inMaze){const c=mazeNext(e.pos.x,e.pos.z);if(c){tx=c[0];tz=c[1];}}
+    const d=Math.hypot(p.x-e.pos.x,p.z-e.pos.z);
+    if(!inMaze&&d>50){removeZombie(e,false);continue;}
+    if(e.knockT>0){e.knockT-=dt;e.vel.y=Math.max(e.vel.y-REALM.grav*dt,-40);moveBody(e.pos,e.vel,dt,e.r,e.h,e);}
+    else stepEntity(e,dt,tx,tz,inMaze?maze.zspeed:2.3,.2);
+    if(e.speed<.2)faceToward(e,p.x,p.z,dt);
+    animate(e,dt,now);
+    const wob=Math.sin(now*.004+e.pos.x)*.12;e.arms[0].rotation.x=-1.45+wob;e.arms[1].rotation.x=-1.45-wob;
+    if(e.flash>0){e.flash-=dt;e.group.visible=Math.floor(e.flash*30)%2===0;}else e.group.visible=true;
+    e.groanT-=dt;if(e.groanT<=0&&d<18){e.groanT=3+Math.random()*5;tone('sawtooth',110+Math.random()*30,70,.5,.035);}
+    e.atkT-=dt;
+    if(d<1.05&&Math.abs(e.pos.y-p.y)<1.6&&e.atkT<=0){e.atkT=1.1;e.swing=.35;hurtPlayer(e.pos);}
+    if(e.pos.y<-10)removeZombie(e,false);
+  }
+}
+
+/* ---------- the maze ---------- */
+const MAZE_LEVELS=[
+  {n:7,z:2,time:90,name:'Garden maze'},{n:9,z:3,time:120,name:'Hedge maze'},{n:11,z:4,time:150,name:'Stone maze'},
+  {n:13,z:6,time:190,name:'Night maze'},{n:15,z:8,time:240,name:'Zombie castle'},
+];
+let maze=null,mazeLevel=1,mazeFrom='home';
+const CELL=3;
+function genMaze(s){
+  const L=MAZE_LEVELS[mazeLevel-1],n=L.n,size=n*CELL+1,ox=Math.floor((W-size)/2),oz=Math.floor((D-size)/2),G=30;
+  const rnd=mulberry32(s*31+mazeLevel*977+((Date.now()/1000)|0));
+  for(let z=0;z<D;z++)for(let x=0;x<W;x++){colFill(x,z,G,1,2,3,3);}
+  // carve with a random walk; each cell remembers its open sides (1 north, 2 east, 4 south, 8 west)
+  const open=new Uint8Array(n*n),seen=new Uint8Array(n*n),stack=[0];seen[0]=1;
+  const DIRS=[[0,-1,1,4],[1,0,2,8],[0,1,4,1],[-1,0,8,2]];
+  while(stack.length){
+    const c=stack[stack.length-1],cx=c%n,cz=(c/n)|0;
+    const nb=DIRS.filter(([dx,dz])=>{const x=cx+dx,z=cz+dz;return x>=0&&z>=0&&x<n&&z<n&&!seen[x+z*n];});
+    if(!nb.length){stack.pop();continue;}
+    const [dx,dz,a,b]=nb[(rnd()*nb.length)|0],nc=(cx+dx)+(cz+dz)*n;
+    open[c]|=a;open[nc]|=b;seen[nc]=1;stack.push(nc);
+  }
+  // knock out a few extra walls so there is more than one way round
+  for(let k=0;k<n*n*.08;k++){const cx=1+((rnd()*(n-2))|0),cz=1+((rnd()*(n-2))|0),[dx,dz,a,b]=DIRS[(rnd()*4)|0];open[cx+cz*n]|=a;open[(cx+dx)+(cz+dz)*n]|=b;}
+  const wall=mazeLevel>=3?9:6,base=mazeLevel>=3?3:9,WH=4;
+  const putWall=(x,z)=>{for(let y=1;y<=WH;y++)wput(x,G+y,z,y===1?base:wall);};
+  for(let i=0;i<=n;i++)for(let j=0;j<=n;j++)putWall(ox+i*CELL,oz+j*CELL);
+  for(let cz=0;cz<n;cz++)for(let cx=0;cx<n;cx++){
+    const c=cx+cz*n,x0=ox+cx*CELL,z0=oz+cz*CELL;
+    for(let k=1;k<CELL;k++){
+      if(!(open[c]&1))putWall(x0+k,z0);
+      if(!(open[c]&8))putWall(x0,z0+k);
+      if(cz===n-1&&!(open[c]&4))putWall(x0+k,z0+CELL);
+      if(cx===n-1&&!(open[c]&2))putWall(x0+CELL,z0+k);
+    }
+    for(let k=1;k<CELL;k++)for(let q=1;q<CELL;q++)wput(x0+k,G,z0+q,B_PATH);
+  }
+  for(let i=0;i<=n;i+=2)for(let j=0;j<=n;j+=2)if((i+j)%4===0)wput(ox+i*CELL,G+WH+1,oz+j*CELL,B.LAMP);
+  // the exit: a gap in the far corner and a golden floor
+  const ex=ox+(n-1)*CELL,ez=oz+(n-1)*CELL;
+  for(let k=1;k<CELL;k++){for(let y=1;y<=WH;y++)wput(ex+CELL,G+y,ez+k,0);for(let q=1;q<CELL;q++)wput(ex+k,G,ez+q,12);}
+  for(let z=ez;z<=ez+CELL;z++)for(let x=ex+CELL+1;x<=ex+CELL+5;x++)wput(x,G,z,12);
+  // the start: an opening on the near side
+  for(let k=1;k<CELL;k++)for(let y=1;y<=WH;y++)wput(ox,G+y,oz+k,0);
+  for(let z=oz;z<=oz+CELL;z++)for(let x=ox-5;x<ox;x++)wput(x,G,z,B_GRAVEL);
+  home=[ox-2.5,G+1,oz+1.5];
+  realmFX.maze={n,ox,oz,G,open,exit:[ex+CELL+3,ez+1.5],L};
+  realmFX.area=null;
+}
+function mazeCell(x,z){const M=realmFX.maze;if(!M)return -1;const cx=Math.floor((x-M.ox)/CELL),cz=Math.floor((z-M.oz)/CELL);if(cx<0||cz<0||cx>=M.n||cz>=M.n)return -1;return cx+cz*M.n;}
+const cellMid=(c)=>{const M=realmFX.maze;return [M.ox+(c%M.n)*CELL+1.5,M.oz+((c/M.n)|0)*CELL+1.5];};
+let mazeDist=null,mazeDistT=0;
+function mazeBFS(){
+  const M=realmFX.maze,n=M.n,dist=new Int16Array(n*n).fill(-1);
+  let s=mazeCell(player.pos.x,player.pos.z);if(s<0)s=0;
+  const q=[s];dist[s]=0;
+  for(let i=0;i<q.length;i++){const c=q[i],cx=c%n,cz=(c/n)|0,o=M.open[c];
+    const tryN=(nc)=>{if(dist[nc]<0){dist[nc]=dist[c]+1;q.push(nc);}};
+    if(o&1&&cz>0)tryN(c-n);if(o&4&&cz<n-1)tryN(c+n);if(o&2&&cx<n-1)tryN(c+1);if(o&8&&cx>0)tryN(c-1);}
+  mazeDist=dist;
+}
+function mazeNext(x,z){
+  const M=realmFX.maze;if(!M||!mazeDist)return null;
+  const c=mazeCell(x,z);if(c<0)return null;
+  let pc=mazeCell(player.pos.x,player.pos.z);if(pc<0)pc=0;if(c===pc)return null;
+  const n=M.n,o=M.open[c],cx=c%n,cz=(c/n)|0;let best=null,bd=mazeDist[c];
+  const opts=[];if(o&1&&cz>0)opts.push(c-n);if(o&4&&cz<n-1)opts.push(c+n);if(o&2&&cx<n-1)opts.push(c+1);if(o&8&&cx>0)opts.push(c-1);
+  for(const nc of opts)if(mazeDist[nc]>=0&&mazeDist[nc]<bd){bd=mazeDist[nc];best=nc;}
+  if(best==null)return null;
+  const m=cellMid(c),t=cellMid(best);
+  // keep to the middle of the corridor until lined up with the next cell
+  if(Math.abs(t[0]-m[0])>.1&&Math.abs(z-m[1])>.35)return m;
+  if(Math.abs(t[1]-m[1])>.1&&Math.abs(x-m[0])>.35)return m;
+  return t;
+}
+function mazeFlow(dt){
+  const M=realmFX.maze;if(!M)return;
+  mazeDistT-=dt;if(mazeDistT<=0){mazeDistT=.35;mazeBFS();}
+  maze.t+=dt;
+  if(!maze.spawned&&maze.t>4){
+    maze.spawned=true;
+    const far=[];for(let c=0;c<M.n*M.n;c++)if(mazeDist&&mazeDist[c]>=Math.max(4,M.n*.6))far.push(c);
+    for(let i=0;i<M.L.z;i++){const c=far.length?far[(Math.random()*far.length)|0]:(M.n*M.n-1);const m=cellMid(c);spawnZombieAt(m[0],M.G+1,m[1],2+Math.floor(mazeLevel/2));}
+    toast('The zombies are awake! Find the golden exit!',2600);tone('sawtooth',120,60,1.2,.06);
+  }
+  for(const g of maze.gems){if(!g.on)continue;g.m.rotation.y+=dt*2;g.m.position.y=M.G+1.6+Math.sin(maze.t*3+g.x)*.15;
+    if(Math.hypot(player.pos.x-g.x,player.pos.z-g.z)<1&&Math.abs(player.pos.y-M.G-1)<1.5){g.on=false;scene.remove(g.m);prog.em+=1;renderEm();sfx('crystal');burst(g.x,M.G+1.6,g.z,0x6fe0a0,10);}}
+  if(player.fly){player.fly=false;toast('No flying in the maze!',1500);}
+  if(player.pos.x>M.exit[0]-2.5&&Math.abs(player.pos.z-M.exit[1])<2.5){mazeWin();return;}
+  if(maze.t>M.L.time){mazeLose('Time is up!');}
+}
+function clearMazeGems(){if(maze&&maze.gems)for(const g of maze.gems)if(g.m.parent)scene.remove(g.m);}
+function startMaze(level){
+  closeMazePanel();
+  mazeLevel=clamp(level,1,MAZE_LEVELS.length);
+  if(realm!=='maze'){goRealm('maze');return;}
+  clearMazeGems();
+  for(const e of zombies.slice())removeZombie(e,false);
+  edits=new Map();generate(seed);
+  for(let i=0;i<chunkMeshes.length;i++){const old=chunkMeshes[i];if(old)for(const m of old){scene.remove(m);m.geometry.dispose();}chunkMeshes[i]=null;}
+  queueAllChunks();mapDirty=true;
+  spawnAtHome();player.yaw=-Math.PI/2;player.vel.set(0,0,0);player.kb.set(0,0,0);player.fly=false;player.hp=5;renderHearts();placeBuddies();
+  const M=realmFX.maze,gems=[];
+  const gm=new THREE.MeshBasicMaterial({color:0x3fe08a});
+  for(let i=0;i<3+mazeLevel;i++){const c=1+((Math.random()*(M.n*M.n-2))|0),m=cellMid(c),mesh=new THREE.Mesh(new THREE.OctahedronGeometry(.28),gm);mesh.position.set(m[0],M.G+1.6,m[1]);scene.add(mesh);gems.push({m:mesh,x:m[0],z:m[1],on:true});}
+  maze={running:true,t:0,spawned:false,gems,zspeed:2.1+mazeLevel*.18};mazeDist=null;
+  toast(`Level ${mazeLevel}: ${M.L.name}. Reach the golden exit before the time runs out!`,3600);
+  setTimeout(()=>say(buddies[0],pick(['Stay close! Use your sword if a zombie gets near.','Let’s find the way out!','I hear zombies…'])),1200);
+}
+function mazeWin(){
+  const L=realmFX.maze.L,t=maze.t,rew=2+mazeLevel*2;
+  maze.running=false;for(const e of zombies.slice())removeZombie(e,false);
+  prog.mz=Math.max(prog.mz||0,mazeLevel);prog.mzt=prog.mzt||{};if(!prog.mzt[mazeLevel]||t<prog.mzt[mazeLevel])prog.mzt[mazeLevel]=+t.toFixed(1);
+  prog.em+=rew;renderEm();bump('mazes');sfx('win');save();
+  for(let i=0;i<5;i++)setTimeout(()=>burst(player.pos.x,player.pos.y+2,player.pos.z,pick([0xf0b23c,0x6fe0a0,0xffffff]),20),i*200);
+  toast(`You escaped ${L.name} in ${fmtTime(t)}! +${rew} emeralds`,3600);
+  say(buddies[0],pick(['We made it out!','Maze master!','Phew, those zombies were close!']));
+  setTimeout(()=>openMazePanel(),2200);
+}
+function mazeLose(why){
+  if(!maze||!maze.running)return;
+  maze.running=false;for(const e of zombies.slice())removeZombie(e,false);
+  toast(`${why} Try the maze again!`,3000);sfx('hurt');
+  setTimeout(()=>openMazePanel(),1400);
+}
+let mazeOpen=false;
+const mazePanel=document.getElementById('mazePanel');
+function renderMazePanel(){
+  const box=document.getElementById('mazeLevels');box.innerHTML='';
+  const best=prog.mzt||{};
+  MAZE_LEVELS.forEach((L,i)=>{
+    const lv=i+1,locked=lv>(prog.mz||0)+1,b=document.createElement('button');b.className='mlevel'+(locked?' locked':'')+((prog.mz||0)>=lv?' done':'');
+    b.innerHTML=`<b>Level ${lv}</b><span class="nm"></span><small>${L.n} × ${L.n} rooms · ${L.z} zombies · ${fmtTime(L.time)}</small><small class="best">${locked?'Locked: beat level '+(lv-1)+' first':best[lv]?'Best time '+fmtTime(best[lv]):'Not beaten yet'}</small>`;
+    b.querySelector('.nm').textContent=L.name;
+    b.disabled=locked;b.addEventListener('click',()=>startMaze(lv));box.appendChild(b);
+  });
+  document.getElementById('mazeSword').textContent=`Your sword: ${SWORDS[swordTier()].name}. Press R (or tap Sword) to swing. Better swords: Bruno the blacksmith.`;
+}
+function openMazePanel(){if(!started)return;mazeOpen=true;playing=false;mazePanel.hidden=false;for(const k in keys)keys[k]=false;renderMazePanel();}
+function closeMazePanel(){mazeOpen=false;mazePanel.hidden=true;if(started&&menu.hidden)playing=true;}
+document.getElementById('closeMaze').addEventListener('click',()=>{closeMazePanel();});
+document.getElementById('leaveMaze').addEventListener('click',()=>{closeMazePanel();goRealm(mazeFrom&&mazeFrom!=='maze'?mazeFrom:'home');});
+function mazeHud(){
+  if(realm!=='maze'||!realmFX.maze)return '';
+  const M=realmFX.maze;
+  if(!maze||!maze.running)return `<br>Maze level ${mazeLevel} · <b>press T</b> or tap Travel to choose a level`;
+  const left=Math.max(0,M.L.time-maze.t),d=Math.round(Math.hypot(M.exit[0]-player.pos.x,M.exit[1]-player.pos.z));
+  return `<br>Maze level <b>${mazeLevel}</b> · Time left <b class="${left<20?'warn':''}">${fmtTime(left)}</b> · Exit <span class="arrow">${arrowTo(M.exit[0],M.exit[1])}</span>${d} · Zombies <b>${zombies.length}</b>`;
+}
+
+/* Green Valley: stepped grassy hills, a lake and a stone cliff with a cave */
+function genValley(s){
+  const n1=makeNoise(s+71),n2=makeNoise(s+83),rnd=mulberry32(s*11+3);
+  const lx=78,lz=96;
+  for(let z=0;z<D;z++)for(let x=0;x<W;x++){
+    const dl=Math.hypot((x-lx)/1.3,z-lz);
+    let raw=24+Math.max(0,dl-14)*.38+fbm(n1,x/48,z/48,4)*9+Math.abs(n2(x/22,z/22))*3;
+    if(dl<14)raw=WATER-3+dl*.3;
+    let h=raw>WATER+1?WATER+1+Math.floor((raw-WATER-1)/2.5)*2:Math.round(raw);
+    h=clamp(h,8,64);heights[x+z*W]=h;
+  }
+  // the cliff with a cave
+  const cx=96,cz=40;
+  for(let z=cz-22;z<=cz+16;z++)for(let x=cx-28;x<=cx+28;x++){
+    if(x<1||z<1||x>=W-1||z>=D-1)continue;
+    const d=Math.hypot((x-cx)/1.4,(z-cz+4)),top=Math.round(58-d*.9+n1(x/9,z/9)*3);
+    if(top>heights[x+z*W])heights[x+z*W]=top;
+  }
+  for(let z=0;z<D;z++)for(let x=0;x<W;x++){
+    const h=heights[x+z*W];
+    let steep=0;for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=clamp(x+dx,0,W-1),nz=clamp(z+dz,0,D-1);steep=Math.max(steep,h-heights[nx+nz*W]);}
+    const rocky=h>46||steep>3;
+    const top=h<=WATER+1?4:rocky?3:1;
+    for(let y=0;y<=h;y++)world[I(x,y,z)]=y===h?top:(y>h-3&&!rocky?(h<=WATER+1?4:2):3);
+    for(let y=h+1;y<=WATER;y++)world[I(x,y,z)]=8;
+  }
+  // carve the cave into the cliff, facing the lake
+  const caveY=heights[cx+(cz+16)*W]+1;
+  for(let k=0;k<26;k++){
+    const z=cz+16-k,x0=cx-2+Math.round(Math.sin(k/6)*2);
+    for(let x=x0;x<=x0+4;x++)for(let y=caveY;y<=caveY+4;y++){const e=(x===x0||x===x0+4)&&(y===caveY+4);if(!e)wput(x,y,z,0);}
+    wput(x0+2,caveY-1,z,9);
+    if(k%6===3){wput(x0,caveY+2,z,B.LAMP);}
+    if(k>8&&rnd()<.3)wput(x0+(rnd()<.5?0:4),caveY+1+((rnd()*3)|0),z,pick([byName('Gold ore')>0?byName('Gold ore'):12,byName('Coal ore')>0?byName('Coal ore'):3,byName('Diamond ore')>0?byName('Diamond ore'):12]));
+  }
+  // trees, grass and flowers on the green steps
+  for(let i=0;i<260;i++){
+    const x=3+((rnd()*(W-6))|0),z=3+((rnd()*(D-6))|0),h=heights[x+z*W];
+    if(get(x,h,z)!==1||get(x,h+1,z)!==0)continue;
+    if(Math.hypot(x-lx,z-lz)<17)continue;
+    const q=rnd();
+    if(q<.32)tree(x,h,z,rnd,4+((rnd()*3)|0));
+    else if(q<.78)wput(x,h+1,z,B_TUFT);
+    else wput(x,h+1,z,pick(B_FLOWERS));
+  }
+  for(let z=1;z<D-1;z++)for(let x=1;x<W-1;x++){const h=heights[x+z*W];if(get(x,h,z)===1&&get(x,h+1,z)===0&&hash2(x,z,s)<.08)wput(x,h+1,z,B_TUFT);}
+  // a spot to stand on by the lake, looking at the cliff
+  let sx=lx,sz=lz-17;while(sz>4&&heights[sx+sz*W]<=WATER+1)sz--;
+  home=[sx+.5,heights[sx+sz*W]+1,sz+.5];
+  realmFX.area=null;
+}
 
 /* ---------- boot ---------- */
 function start(data){
