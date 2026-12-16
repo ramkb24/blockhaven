@@ -442,7 +442,7 @@ body.touch #emeralds{bottom:calc(91px + env(safe-area-inset-bottom,0px))}
 <div id="mapPanel" hidden>
   <div class="slab wide" role="dialog" aria-label="Island map">
     <div class="panel-head">
-      <div><h2 id="mapTitle">Island map</h2><p>Click anywhere to travel there in a flash. Mike comes too.</p></div>
+      <div><h2 id="mapTitle">Island map</h2><p>Click anywhere to travel there in a flash.</p></div>
       <div class="actions"><button class="btn" id="goHome">Buddy House <kbd class="cap">H</kbd></button><button class="btn" id="goVillage">Maple Hollow <kbd class="cap">V</kbd></button><button class="btn go" id="closeMap">Back to game</button></div>
     </div>
     <canvas id="bigmap" width="800" height="800" aria-label="Map of the island"></canvas>
@@ -502,7 +502,7 @@ body.touch #emeralds{bottom:calc(91px + env(safe-area-inset-bottom,0px))}
 <div id="lookPanel" class="panel" hidden>
   <div class="slab wide" role="dialog" aria-label="Change my look">
     <div class="panel-head">
-      <div><h2 id="lookTitle">My look</h2><p>Design Sathvik, Mike, JC or a brand-new character of your own. Pick who you play as and who comes along.</p></div>
+      <div><h2 id="lookTitle">My look</h2><p>Pick one character to play as, design their look, or make a new one. You can also bring one friend along.</p></div>
       <div class="actions"><button class="btn" id="lookRandom">Surprise me</button><button class="btn" id="lookReset">Start again</button><button class="btn" id="lookCancel">Cancel</button><button class="btn go" id="lookSave">Done</button></div>
     </div>
     <div class="designer"><canvas id="lookPreview" width="300" height="380" aria-label="Preview of your character"></canvas><div class="opts" id="lookOpts"></div></div>
@@ -573,7 +573,7 @@ body.touch #emeralds{bottom:calc(91px + env(safe-area-inset-bottom,0px))}
 <div id="travelPanel" class="panel" hidden>
   <div class="slab wide" role="dialog" aria-label="Travel">
     <div class="panel-head">
-      <div><h2>Where shall we go?</h2><p>Pick a place. Mike and JC come too. Your builds in each place are saved.</p></div>
+      <div><h2>Where shall we go?</h2><p>Pick a place. Your builds in each place are saved.</p></div>
       <button class="btn go" id="closeTravel">Back to game</button>
     </div>
     <div id="travelList"></div>
@@ -639,8 +639,8 @@ body.touch #emeralds{bottom:calc(91px + env(safe-area-inset-bottom,0px))}
   <div class="slab">
     <div class="eyebrow">A block-building adventure</div>
     <h1>Block<em>haven</em></h1>
-    <p class="lede">You are <b>Sathvik</b>, and your best friends <b>Mike</b> and <b>JC</b> come along. Explore the island and the big village of <b>Maple Hollow</b>: meet 16 villagers, take on their quests, dig up buried treasure and play them at chess. Then travel to <b>Skyline City</b>, <b>Sunny Shores</b>, the <b>Moon</b>, planets in other galaxies and a giant <b>black hole</b>… with another dimension inside. Build anything you like on the way.</p>
-    <div class="actions">
+    <p class="lede">Build, explore Maple Hollow, take on quests and mazes, play chess and travel to the city, the beach, space and a black hole.</p>
+    <div class="who" id="pickWho" role="group" aria-label="Choose your character"></div>    <div class="actions">
       <button class="btn go" id="play">Play</button>
       <button class="btn" id="menuSave" hidden>Save game</button>
       <button class="btn" id="menuSaves">Load game</button>
@@ -2718,12 +2718,8 @@ function buddyLines(kind){
 function createBuddies(){
   for(const b of buddies)disposeEntity(b);buddies.length=0;
   const helmet=!!(REALM&&REALM.space&&realm!=='beyond');
-  buddies.push(makeEntity(build(()=>makePerson(Object.assign(personOpts(lookOf('Mike'),'Mike'),{helmet}))),'Mike',PEOPLE.Mike.color,{kind:'kid',off:[-1.9,.3]}));
-  buddies.push(makeEntity(build(()=>makePerson(Object.assign(personOpts(lookOf('JC'),'JC'),{helmet}))),'JC',PEOPLE.JC.color,{kind:'kid',off:[1.9,.3]}));
-  const extra=[];if(me!=='Sathvik')extra.push('Sathvik');
-  for(const n of (settings.bring||[]))if(n!==me&&!extra.includes(n)&&PEOPLE[n])extra.push(n);
-  const OFFS=[[-1.2,2.3],[1.2,2.3],[0,3.4]];
-  extra.slice(0,3).forEach((n,i)=>buddies.push(makeEntity(build(()=>makePerson(Object.assign(personOpts(lookOf(n),n),{helmet}))),n,PEOPLE[n].color,{kind:'kid',off:OFFS[i]})));
+  const f=settings.friend;
+  if(f&&f!==me&&PEOPLE[f])buddies.push(makeEntity(build(()=>makePerson(Object.assign(personOpts(lookOf(f),f),{helmet}))),f,PEOPLE[f].color,{kind:'kid',off:[-1.9,.3]}));
   if(meModel)disposeEntity(meModel);
   meModel=makeEntity(build(()=>makePerson(Object.assign(personOpts(lookOf(me),me),{helmet}))),null,null,{kind:'me'});
   attachSword();
@@ -3076,7 +3072,7 @@ function hurtPlayer(from){
     for(const z of zombies.slice())removeZombie(z,false);
     player.hp=5;player.pos.set(home[0],home[1],home[2]);player.vel.set(0,0,0);player.kb.set(0,0,0);player.yaw=0;
     while(gloomies.length)removeGloomie(gloomies[0],false);
-    placeBuddies();toast('Mike helped you home!',2600);
+    placeBuddies();toast('Back home safe!',2600);
     setTimeout(()=>say(buddies[0],`Are you okay, ${me}? Let’s build a safe place!`),600);
   }
   renderHearts();
@@ -3627,7 +3623,6 @@ function registerCustoms(){
       settings.custom.push({name:'Leaf',color:'#7fe0a8'});
       settings.looks=Object.assign({},settings.looks||{},{Leaf:{skin:0xe8b894,hair:0x16120f,hairStyle:'fringe',top:0xf2f2f2,topStyle:'raglan',accent:0x2a8a5a,print:'you',
         pants:0x2a2d33,bottom:'trousers',shoes:0x2f6ed8,shoeStyle:'trainers',shoeAccent:0xbfc4c8,eyeStyle:'normal',eyeColor:0x1b1b22,mouth:'straight',hat:'none',hatColor:0xf08a24,glasses:'none',ring:1,extraColor:0x2a9a6a}});
-      if(!Array.isArray(settings.bring))settings.bring=[];if(!settings.bring.includes('Leaf'))settings.bring.push('Leaf');
     }
   }
   for(const c of settings.custom){
@@ -3636,10 +3631,16 @@ function registerCustoms(){
   }
 }
 const allNames=()=>['Sathvik','Mike','JC',...(settings.custom||[]).map(c=>c.name)];
+function renderPickWho(){
+  const box=document.getElementById('pickWho');if(!box)return;box.innerHTML='<span>Play as</span>';
+  for(const n of allNames()){const b=document.createElement('button');b.className='btn';b.textContent=n;b.setAttribute('aria-pressed',n===me?'true':'false');
+    b.addEventListener('click',()=>{settings.playAs=n;if(settings.friend===n)settings.friend='';setMe(null,true);renderPickWho();sfx('ui');});box.appendChild(b);}
+}
 function setMe(n,rebuild){
   registerCustoms();
-  me=(settings.playAs&&allNames().includes(settings.playAs)&&settings.playAs!=='Mike'&&settings.playAs!=='JC')?settings.playAs:'Sathvik';
+  me=(settings.playAs&&allNames().includes(settings.playAs))?settings.playAs:'Sathvik';
   if(rebuild){createBuddies();save();}
+  renderPickWho();
 }
 
 let nwArmed=false,nwTimer=0;
@@ -3798,7 +3799,7 @@ function updateTouchButtons(dt){
 }
 
 /* ---------- settings ---------- */
-const settings={cam:1,daynight:true,autojump:true,sound:true,seenHelp:false,brush:0,looks:{},custom:[],playAs:'Sathvik',bring:[],preset1:false,car:Object.assign({},CAR_PRESETS[6].spec)};
+const settings={cam:1,daynight:true,autojump:true,sound:true,seenHelp:false,brush:0,looks:{},custom:[],playAs:'Sathvik',bring:[],preset1:false,friend:'',car:Object.assign({},CAR_PRESETS[6].spec)};
 const CAM_NAMES=['your eyes','behind you','far away'];
 let lastLookT=0,turnHold=0,camSmooth=4.2,meModel=null,mapOpen=false,helpOpen=false,playTime=0;
 function setBtn(id,label,on){const b=document.getElementById(id);b.textContent=label;b.setAttribute('aria-pressed',on?'true':'false');}
@@ -4175,16 +4176,16 @@ function renderLookOpts(){
   {
     const r=document.createElement('div');r.className='lcust';const isCustom=(settings.custom||[]).some(c=>c.name===editWho);
     const mk=(t,fn,on)=>{const b=document.createElement('button');b.className='ch'+(on?' on':'');b.textContent=t;b.addEventListener('click',fn);r.appendChild(b);return b;};
-    if(editWho!=='Mike'&&editWho!=='JC'){
-      if(settings.playAs===editWho||(editWho==='Sathvik'&&!(settings.custom||[]).some(c=>c.name===settings.playAs)))mk('You play as '+editWho,()=>{},true);
-      else mk('Play as '+editWho,()=>{settings.playAs=editWho;pendingPlayAs=true;renderLookOpts();toast(`Press Done to play as ${editWho}`,1800);});
+    if(editWho===me)mk('You play as '+editWho,()=>{},true);
+    else{
+      mk('Play as '+editWho,()=>{settings.playAs=editWho;if(settings.friend===editWho)settings.friend='';renderLookOpts();toast(`Press Done to play as ${editWho}`,1800);});
+      const on=settings.friend===editWho;
+      mk(on?'Friend comes along ✓':'Make my friend',()=>{settings.friend=on?'':editWho;renderLookOpts();},on);
     }
     if(isCustom){
-      const on=(settings.bring||[]).includes(editWho);
-      mk(on?'Comes along ✓':'Bring along',()=>{settings.bring=(settings.bring||[]).filter(n=>n!==editWho);if(!on)settings.bring.push(editWho);renderLookOpts();},on);
       mk('Delete',()=>{if(!confirmDel){confirmDel=true;toast('Tap Delete again to remove '+editWho,2000);return;}confirmDel=false;
-        settings.custom=settings.custom.filter(c=>c.name!==editWho);settings.bring=(settings.bring||[]).filter(n=>n!==editWho);
-        if(settings.playAs===editWho)settings.playAs='Sathvik';if(settings.looks)delete settings.looks[editWho];delete lookEdits[editWho];
+        settings.custom=settings.custom.filter(c=>c.name!==editWho);
+        if(settings.playAs===editWho)settings.playAs='Sathvik';if(settings.friend===editWho)settings.friend='';if(settings.looks)delete settings.looks[editWho];delete lookEdits[editWho];
         editWho='Sathvik';editLook=lookEdits.Sathvik||lookOf('Sathvik');document.getElementById('lookTitle').textContent='Sathvik’s look';renderLookOpts();refreshLook();});
     }
     if(r.children.length)box.appendChild(r);
@@ -4978,11 +4979,11 @@ function openChess(foe){
 function closeChess(){chessOpen=false;chessPanel.hidden=true;if(chessFoe)chessFoe.talking=false;if(started&&menu.hidden)playing=true;}
 function newChessGame(){
   chess=chessInit();chessSel=-1;chessLast=null;chessBusy=false;chessOver=false;chessCaps={w:[],b:[]};
-  document.getElementById('chessTitle').textContent=`Chess with ${chessFoe?chessFoe.name:'Mike'}`;
+  document.getElementById('chessTitle').textContent=`Chess with ${chessFoe?chessFoe.name:'Computer'}`;
   chessSay(pick(['Good luck! You play white, so you go first.','Let’s play! You are white. Your move.','I am still learning, so go easy on me!']));
   renderBoard();
 }
-function chessSay(t){document.getElementById('chessSays').innerHTML=`<b style="color:${chessFoe?chessFoe.color:'#fff'}">${chessFoe?chessFoe.name:'Mike'}:</b> `;document.getElementById('chessSays').appendChild(document.createTextNode(t));}
+function chessSay(t){document.getElementById('chessSays').innerHTML=`<b style="color:${chessFoe?chessFoe.color:'#fff'}">${chessFoe?chessFoe.name:'Computer'}:</b> `;document.getElementById('chessSays').appendChild(document.createTextNode(t));}
 function renderBoard(){
   boardEl.innerHTML='';
   const legal=chessSel>=0?legalMoves(chess).filter(m=>m.from===chessSel):[];
@@ -4999,7 +5000,7 @@ function renderBoard(){
     d.addEventListener('click',()=>chessClick(i));
     boardEl.appendChild(d);
   }
-  const st=chessOver?'Game over':chessBusy?`${chessFoe?chessFoe.name:'Mike'} is thinking…`:chess.w?(inCheck(chess)?'Check! Your move':'Your move (white)'):'';
+  const st=chessOver?'Game over':chessBusy?`${chessFoe?chessFoe.name:'Computer'} is thinking…`:chess.w?(inCheck(chess)?'Check! Your move':'Your move (white)'):'';
   document.getElementById('chessStatus').textContent=st;
   const cap=(arr,cls)=>arr.map(c=>`<span class="pc ${cls}">${GLYPH[c.toLowerCase()]}︎</span>`).join('');
   document.getElementById('capsW').innerHTML=cap(chessCaps.w,'b');document.getElementById('capsB').innerHTML=cap(chessCaps.b,'w');
@@ -5034,7 +5035,7 @@ function doChessMove(m){
 }
 function endChess(st,whiteMoved){
   chessOver=true;
-  const nm=chessFoe?chessFoe.name:'Mike';
+  const nm=chessFoe?chessFoe.name:'Computer';
   if(st==='mate'&&whiteMoved){bump('chess');prog.em+=5;renderEm();sfx('win');chessSay(pick([`Checkmate! You win, ${me}! Here are 5 emeralds.`,'Checkmate! Wow, you are a chess champion! Take 5 emeralds.']));toast('Checkmate! You won! +5 emeralds',3200);save();}
   else if(st==='mate'){chessSay(pick(['Checkmate! I won this time. Want to play again?','Ha! Checkmate. Good game!']));sfx('hurt');}
   else{prog.em+=1;renderEm();chessSay(st==='stalemate'?'Stalemate! Nobody wins. Here is an emerald for a good game.':'It is a draw! Here is an emerald for a good game.');save();}
